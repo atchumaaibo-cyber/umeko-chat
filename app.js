@@ -39,9 +39,9 @@ $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)retu
 function handle(v){
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
  setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)}
-const STAMPS=[['👌','OK！'],['📍','着いたよ！'],['🙆','了解！'],['🙏','ありがとう'],['🤔','？？？'],['💪','まかせて！']];
-STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<span>${e}</span>${t}`;b.onclick=()=>{$('#stamps').classList.remove('on');add('me',`<span class="stp"><span>${e}</span>${t}</span>`);handle(t)};$('#stamps').appendChild(b)});
-$('#stBtn').onclick=()=>$('#stamps').classList.toggle('on');
+const STAMPS=[['📍','着いたよ！'],['👌','OK！'],['🤔','？？？'],['✋','ちょっと待って'],['🙏','ありがとう'],['💪','まかせて！']];
+STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<span>${e}</span>${t}`;b.onclick=()=>{if(!S.stamp){S.stamp=1;save();$('#coach').remove()}add('me',`<span class="stp"><span>${e}</span>${t}</span>`);handle(t)};$('#stamps').appendChild(b)});
+if(S.stamp)$('#coach').remove();
 onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)return false;arrive(k)},false);
 let missN=0,busyUntil=0,lastPick='';
 function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===lastPick);lastPick=x;return x}
@@ -52,8 +52,9 @@ function smalltalk(v){
   [/ありがと|サンキュ|感謝/,['いえいえ、こちらこそです！','お礼を言うのは私のほうです〜','どういたしまして！']],
   [/着いた|ついた|到着/,btn?['着いたら、下の「'+btn.textContent+'」を押してもらえますか？']:['ありがとうございます！まわりをよく見てみてください。','着いたんですね！何か気になるもの、ありますか？']],
   [/誰|だれ|梅子/,['私は梅子です。松太郎の妹です。','梅子です！兄のこと、よろしくお願いします。']],
-  [/わから|分から|ヒント|難し|むずかし/,['私もまだよく分からなくて……。','写真や説明板と、目の前のものを見比べてみると何かあるかも？','焦らなくて大丈夫です。ゆっくりで！']],
+  [/わから|分から|ヒント|難し|むずかし|？？？|\?\?\?/,['私もまだよく分からなくて……。','写真や説明板と、目の前のものを見比べてみると何かあるかも？','焦らなくて大丈夫です。ゆっくりで！']],
   [/(笑|w{2,}|ｗ|草)$/,['ふふっ','えへへ','（笑）']],
+  [/ちょっと待って|待って|まって/,['はい、待ってます！','ゆっくりで大丈夫です〜']],
   [/疲れ|休憩|トイレ|ごはん|お腹/,['ちょっと休みましょう！私はここで待ってます。','無理しないでくださいね。']]];
  for(const [re,a] of T)if(re.test(v)){missN=0;say([pick(a)]);return}
  missN++;
