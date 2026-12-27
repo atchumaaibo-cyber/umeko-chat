@@ -118,7 +118,7 @@ async function story(){
   if(early){delete waiters.kacchu;near.kacchu=1}
   await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;missN=0;save()}
  if(S.step<5){await ytP;ytDone=true;
-  await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。']);S.step=5;S.at=S.lines.length;missN=0;save()}
+  await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
  if(S.step<6){const a=arriveAt('ieyasu');await a;
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
