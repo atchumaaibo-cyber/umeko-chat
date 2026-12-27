@@ -98,7 +98,7 @@ async function story(){
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
   const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?2'}],'会社のホームページ、どこかに載ってないかなぁ……。']);S.step=3;S.at=S.lines.length;missN=0;save()}
+  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページ、どこかに載ってないかなぁ……。']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページ、見てみてもらえますか？']).then(()=>{S.at=S.lines.length;save()})};
   onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['名刺って、裏にも何か書いてあったりしますよね……？'])},120000)}
  if(S.step<4){const a=arriveAt('kacchu');
