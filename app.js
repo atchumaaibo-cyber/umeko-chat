@@ -10,7 +10,7 @@ function add(who,html,{img,video,store=true}={}){const d=document.createElement(
  let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:240px;border-radius:10px"></video>`:html;
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
  log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
- const im=d.querySelector('.b img');if(im)im.onclick=()=>{const z=$('#zoom'),zi=$('#zoom img');zi.classList.remove('big');zi.onerror=()=>{zi.onerror=null;zi.src=im.src};zi.src=im.dataset.full||im.src;z.style.display='flex'};
+ const im=d.querySelector('.b img:not(.stp)');if(im)im.onclick=()=>{const z=$('#zoom'),zi=$('#zoom img');zi.classList.remove('big');zi.onerror=()=>{zi.onerror=null;zi.src=im.src};zi.src=im.dataset.full||im.src;z.style.display='flex'};
  if(who!=='me'&&store)pon(who==='1019'?'x':'');}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -39,8 +39,8 @@ $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)retu
 function handle(v){
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
  setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)}
-const STAMPS=[['📍','着いたよ！'],['👌','OK！'],['🤔','？？？'],['✋','ちょっと待って'],['🙏','ありがとう'],['💪','まかせて！']];
-STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<span>${e}</span>${t}`;b.onclick=()=>{if(!S.stamp){S.stamp=1;save();$('#coach').remove()}add('me',`<span class="stp"><span>${e}</span>${t}</span>`);handle(t)};$('#stamps').appendChild(b)});
+const STAMPS=[['tsuita','着いたよ！'],['ok','OK！'],['hatena','？？？'],['matte','ちょっと待って'],['arigato','ありがとう'],['makasete','まかせて！']];
+STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<img src="img/st/${e}.png" alt="${t}">`;b.title=t;b.onclick=()=>{if(!S.stamp){S.stamp=1;save();$('#coach').remove()}add('me',`<img class="stp" src="img/st/${e}.png" alt="${t}">`);handle(t)};$('#stamps').appendChild(b)});
 if(S.stamp)$('#coach').remove();
 onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)return false;arrive(k)},false);
 let missN=0,busyUntil=0,lastPick='';
@@ -102,11 +102,16 @@ async function story(){
   await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページ、見られないかなぁ。でも名刺にアドレスが見当たらない……。']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレス！','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
   onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['名刺って、裏にも何か書いてあったりしますよね……？'])},120000)}
+ let ytP=null,ytDone=false;
+ if(S.step<5){ytP=new Promise(r=>onWord(/youtube|ユーチューブ|ゆーちゅーぶ|銀美|ぎんみ|ギンミ|さんぽ|散歩|サンポ/i,r));
+  onWord(/ようつべ|ヨウツベ/,()=>{if(ytDone)return false;say(['ようつべ……？なんだろう？！'])},false);
+  onWord(/甲冑|かっちゅう|鎧|よろい|プラモ|出陣キット|キット|具足/,()=>{if(ytDone)return false;say(waiters.kacchu?['甲冑……！そこに何かあるかも。','行ってみてもらえますか？']:['甲冑の所、何か書いてありませんか？','説明板と、さっきのホームページの文、見比べてみるとか……？'])},false)}
  if(S.step<4){const a=arriveAt('kacchu');
-  await a;
+  const early=await Promise.race([a.then(()=>0),ytP.then(()=>1)]);
+  if(early){delete waiters.kacchu;near.kacchu=1}
   await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;missN=0;save()}
- if(S.step<5){await new Promise(r=>onWord(/銀美|ぎんみ|ようつべ|youtube|チャンネル/i,r));
-  await say(['ようつべ……YouTube？兄の動画かも！探してみます。……ありました！「銀美さんぽ」。','3本ありますね。どれか気になるの、ありますか？']);S.step=5;S.at=S.lines.length;missN=0;save()}
+ if(S.step<5){await ytP;ytDone=true;
+  await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。']);S.step=5;S.at=S.lines.length;missN=0;save()}
  if(S.step<6){const a=arriveAt('ieyasu');await a;
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
