@@ -89,7 +89,7 @@ async function story(){
   await say(['位置情報をオンにしてもらえますか？兄の近くにいるか、私にも分かるように。']);
   await choices(['位置情報をオンにする']);startGeo();
   await say(['ありがとうございます！','兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？','兄のクラウドに、最後に残ってた写真がこの2枚です。',
-   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],'どこなんだろう……。兄、ここにいたのかなぁ。','もしこの場所が分かって着いたら、チャットください！']);S.step=1;S.at=S.lines.length;missN=0;save()}
+   ['梅子','',{img:'img/p1.jpg?2'}],['梅子','',{img:'img/p2.jpg'}],'どこなんだろう……。兄、ここにいたのかなぁ。','もしこの場所が分かって着いたら、チャットください！']);S.step=1;S.at=S.lines.length;missN=0;save()}
  let logoP=null;
  let logoDone=false;if(S.step<3)onWord(/窓|まど/,v=>{if(logoDone||/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/.test(v))return false;say(['窓がどうしました？'])},false);
  if(S.step<3)logoP=new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/,r));
