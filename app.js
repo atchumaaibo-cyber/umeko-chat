@@ -131,6 +131,7 @@ async function story(){
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
   const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
   await new Promise(r=>{camOK=r});clearTimeout(hint);clearTimeout(hint2);$('#cam').style.display='none';
+  $('#adminLink').style.display='';
   await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
   await say(['兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
@@ -165,7 +166,7 @@ function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,sto
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
  $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}}}
 $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}};
-$('#go').onclick=()=>{pon();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
+$('#go').onclick=()=>{pon();if(S.step>=6)$('#adminLink').style.display='';$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(/debug=0/.test(location.search))localStorage.removeItem('umeko_dbg');else if(location.search.includes('debug'))localStorage.setItem('umeko_dbg','1');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();localStorage.setItem('umeko_dbg','1');location.reload()};d.appendChild(r);document.body.appendChild(d)}
