@@ -7,10 +7,10 @@ let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudi
 function add(who,html,{img,video,store=true}={}){const d=document.createElement('div');
  d.className='m '+(who==='me'?'me':who==='1019'?'x':'');
  const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
- let inner=img?`<img src="${img}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:240px;border-radius:10px"></video>`:html;
+ let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:240px;border-radius:10px"></video>`:html;
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
  log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
- const im=d.querySelector('img');if(im)im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').style.display='block'};
+ const im=d.querySelector('.b img');if(im)im.onclick=()=>{const z=$('#zoom'),zi=$('#zoom img');zi.classList.remove('big');zi.onerror=()=>{zi.onerror=null;zi.src=im.src};zi.src=im.dataset.full||im.src;z.style.display='flex'};
  if(who!=='me'&&store)pon(who==='1019'?'x':'');}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -18,7 +18,7 @@ function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松�
  const d=document.createElement('div');d.className='m typing'+(who==='1019'?' x':'');d.innerHTML=`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b"><i></i><i></i><i></i></div></div>`;
  log.appendChild(d);log.scrollTop=1e9;return d}
 async function say(lines){for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
- $('#st').textContent='入力中…';const t=who==='1019'?null:typing(who);await wait(Math.min(2400,700+text.length*50));if(t)t.remove();$('#st').textContent='オンライン';add(who,text,opt||{})}}
+ $('#st').textContent='入力中…';const t=who==='1019'?null:typing(who);await wait(Math.min(4200,1300+text.length*75));if(t)t.remove();$('#st').textContent='オンライン';add(who,text,opt||{})}}
 function readMark(){const m=[...log.querySelectorAll('.m.me')].pop();if(m&&!m.querySelector('.rd')){const r=document.createElement('span');r.className='rd';r.textContent='既読';m.prepend(r)}}
 function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{const b=document.createElement('button');b.textContent=t;
  b.onclick=()=>{ch.innerHTML='';add('me',t);r(t)};ch.appendChild(b)}))}
@@ -34,7 +34,7 @@ function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b
 // --- 入力 ---
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));
- for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(h.once)handlers.splice(i,1);h.fn(v);return}}
+ for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
  setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)};
 let missN=0,busyUntil=0,lastPick='';
 function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===lastPick);lastPick=x;return x}
@@ -71,14 +71,25 @@ function fireworks(){const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth;c.
 // --- 物語 ---
 async function story(){
  if(S.step<1){add('me','困ってるらしいですね。力になりますよ');
-  await say(['えっ、本当ですか！はじめまして、梅子です。','ここに来てくれたってことは、凄腕の方ってことですよね〜。静岡の人に頼みたいことがあったんです！','兄の松太郎が、3日前から帰ってこないんです。電話もつながらなくて。','兄のスマホの最後の位置が、新静岡駅の近くなんです。','……もしかして今、その辺にいます？！','位置情報をオンにしてもらえますか？兄の近くにいるか、私にも分かるように。']);
+  await say(['えっ、本当ですか！はじめまして、梅子です。','ここに来てくれたってことは、凄腕の方ってことですよね〜。静岡の人に頼みたいことがあったんです！','兄の松太郎が、3日前から帰ってこないんです。電話もつながらなくて。','兄のスマホの最後の位置が、新静岡駅の近くなんです。','……もしかして今、その辺にいます？！']);
+  const c=await choices(['いるよ','すぐ行ける距離にいるよ','いないよ']);
+  if(c==='いないよ'){await say(['そうですか……。','新静岡駅の近くに行けるときに、また声をかけてください。待ってます！']);await choices(['新静岡駅の近くに来たよ']);await say(['来てくれたんですね！ありがとうございます！'])}
+  else if(c==='すぐ行ける距離にいるよ')await say(['ほんとですか！助かります……！'])
+  else await say(['えっ、すごい偶然！'])
+  await say(['位置情報をオンにしてもらえますか？兄の近くにいるか、私にも分かるように。']);
   await choices(['位置情報をオンにする']);startGeo();
-  await say(['兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？','兄の机にあった物を封筒で送りました。届いてますか？','あと、兄のクラウドに最後に残ってた写真がこの3枚です。どこか分かりますか？',
-   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],['梅子','',{img:'img/p3.jpg'}]]);S.step=1;S.at=S.lines.length;save()}
- if(S.step<2){const a=arriveAt('yajikita');fallbackButton('yajikita','写真の場所に着いた',60000);await a;
-  await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真と本物、どこか違うところありますか？']);S.step=2;S.at=S.lines.length;save()}
- if(S.step<3){await new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|名刺|窓/,r));
-  await say(['このマーク、兄の名刺のと同じ！兄の会社です。','名刺に会社のページが載ってます。見てみてください。']);S.step=3;S.at=S.lines.length;save()}
+  await say(['ありがとうございます！','兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？','兄のクラウドに、最後に残ってた写真がこの2枚です。',
+   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],'どこなんだろう……。兄、ここにいたのかなぁ。','もしこの場所が分かって着いたら、チャットください！']);S.step=1;S.at=S.lines.length;save()}
+ if(S.step<2){const a=arriveAt('yajikita');fallbackButton('yajikita','写真の場所に着いた',60000);
+  onWord(/着いた|ついた|到着|来たよ|きたよ/,()=>{if(!waiters.yajikita)return false;say(['着きました？！','何かそこにありそうですか？'])},false);
+  await a;
+  await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真の場所ですね！何かそこにありそうですか？']);S.step=2;S.at=S.lines.length;save()}
+ if(S.step<3){let done=false;
+  const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
+  const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
+  onWord(/窓|まど/,v=>{if(done||S.step>=3||/ロゴ|マーク|N|Ｎ/i.test(v))return false;say(['窓……？写真の窓、拡大して見てみてもらえますか？'])},false);
+  await new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|^N$|Ｎ|紋/i,r));done=true;clearTimeout(hint);clearTimeout(hint2);
+  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','会社のホームページがあったはず……。何か分かるかも。探してみてもらえますか？']);S.step=3;S.at=S.lines.length;save()}
  if(S.step<4){const a=arriveAt('kacchu');fallbackButton('kacchu','甲冑の前に着いた',90000);
   await a;
   await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;save()}
@@ -114,3 +125,6 @@ $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直�
 $('#go').onclick=()=>{pon();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(location.search.includes('debug')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();location.reload()};d.appendChild(r);document.body.appendChild(d)}
+
+$('#zoom img').onclick=e=>{const zi=e.target,z=$('#zoom');const r=zi.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+ zi.classList.toggle('big');if(zi.classList.contains('big')){z.scrollLeft=fx*zi.offsetWidth-innerWidth/2;z.scrollTop=fy*zi.offsetHeight-innerHeight/2}};
