@@ -98,7 +98,7 @@ async function story(){
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
   const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','会社のホームページがあったはず……。何か分かるかも。探してみてもらえますか？']);S.step=3;S.at=S.lines.length;missN=0;save()}
+  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg'}],'名刺に会社のホームページが載ってます。何か分かるかも。見てみてもらえますか？']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4){const a=arriveAt('kacchu');
   await a;
   await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;missN=0;save()}
