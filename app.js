@@ -140,14 +140,14 @@ async function story(){
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
   await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。写真と景色の違い、説明板と記事の違い、像にかざすカメラ、静岡の人にしか分からない言葉。自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
-  await new Promise(r=>b.onclick=()=>{b.remove();openAR();setTimeout(r,8000)});
+  await new Promise(r=>b.onclick=()=>{b.remove();openAR().then(r)});
   await say([['1019','……いいにするか。でも、像は欲しかったなあ。'],['1019','此世をば どりやお暇に 線香の 煙とともに 灰左様なら']]);fireworks();
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
   const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
-function openAR(){const ios=/iPhone|iPad/.test(navigator.userAgent);const a=document.createElement('a');
- if(ios){a.rel='ar';a.href='model/ikku.usdz';a.appendChild(document.createElement('img'))}
- else a.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(new URL('model/ikku.glb',location.href))+'&mode=ar_preferred#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;';
- document.body.appendChild(a);a.click();a.remove()}
+function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='flex';
+ if(!window.mvLoaded){window.mvLoaded=1;const sc=document.createElement('script');sc.type='module';sc.src='lib/model-viewer.min.js';document.head.appendChild(sc)}
+ $('#arv .mv').innerHTML='<model-viewer src="model/ikku.glb?v=1" ios-src="model/ikku.usdz?v=1" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" alt="十返舎一九の像"><button slot="ar-button" class="arb">ARで像を建てる</button></model-viewer>';
+ $('#arv .close').onclick=()=>{v.style.display='none';$('#arv .mv').innerHTML='';res()}})}
 // --- 起動 ---
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
