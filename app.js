@@ -146,7 +146,7 @@ async function story(){
   const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
 function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='flex';
  if(!window.mvLoaded){window.mvLoaded=1;const sc=document.createElement('script');sc.type='module';sc.src='lib/model-viewer.min.js';document.head.appendChild(sc)}
- $('#arv .mv').innerHTML='<model-viewer src="model/ikku.glb?v=1" ios-src="model/ikku.usdz?v=1" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" alt="十返舎一九の像"><button slot="ar-button" class="arb">ARで像を建てる</button></model-viewer>';
+ $('#arv .mv').innerHTML='<model-viewer src="model/ikku.glb?v=2" ios-src="model/ikku.usdz?v=2" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" alt="十返舎一九の像"><button slot="ar-button" class="arb">ARで像を建てる</button></model-viewer>';
  $('#arv .close').onclick=()=>{v.style.display='none';$('#arv .mv').innerHTML='';res()}})}
 // --- 起動 ---
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
