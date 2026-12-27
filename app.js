@@ -1,0 +1,93 @@
+const $=s=>document.querySelector(s),log=$('#log'),ch=$('#ch');
+const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];
+const save=()=>localStorage.setItem('umeko',JSON.stringify(S));
+let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+ o.frequency.value=kind==='x'?180:880;o.type=kind==='x'?'sawtooth':'sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(kind==='x'?.6:.25));o.start();o.stop(AC.currentTime+.6)}catch(e){}
+ if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
+function add(who,html,{img,video,store=true}={}){const d=document.createElement('div');
+ d.className='m '+(who==='me'?'me':who==='1019'?'x':'');
+ let inner=img?`<img src="${img}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:240px;border-radius:10px"></video>`:html;
+ d.innerHTML=(who==='me'?'':`<span class="who">${who}</span>`)+`<div class="b">${inner}</div>`;
+ log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
+ const im=d.querySelector('img');if(im)im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').style.display='block'};
+ if(who!=='me')pon(who==='1019'?'x':'');}
+const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function say(lines){for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
+ $('#st').textContent='入力中…';await wait(Math.min(2200,600+text.length*45));$('#st').textContent='オンライン';add(who,text,opt||{})}}
+function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{const b=document.createElement('button');b.textContent=t;
+ b.onclick=()=>{ch.innerHTML='';add('me',t);r(t)};ch.appendChild(b)}))}
+// --- 位置情報 ---
+const near={};function dist(a,b){const R=6371e3,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
+ const x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function startGeo(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{const me={lat:p.coords.latitude,lng:p.coords.longitude};
+ for(const k in PLACES){if(dist(me,PLACES[k])<PLACES[k].r+Math.min(p.coords.accuracy,30))arrive(k)}},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
+const waiters={};function arriveAt(k){return new Promise(r=>{waiters[k]=r})}
+function arrive(k){if(near[k])return;near[k]=1;if(waiters[k]){const r=waiters[k];delete waiters[k];r()}}
+function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b=document.createElement('button');b.className='act';b.textContent=label;
+ b.onclick=()=>{b.remove();arrive(k)};ch.appendChild(b)}},ms)}
+// --- 入力 ---
+const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));
+ for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(h.once)handlers.splice(i,1);h.fn(v);return}}
+ hiddenCheck(v)||say(['うーん、どういうことでしょう……？','気づいたことがあったら、また教えてください。'])};
+function hiddenCheck(v){const H=[[/しんど|疲れ|つかれ/,'erai','お兄さん、しんどそう……。「えらい」って、静岡だと疲れてるって意味なんですね。知らなかった。'],
+ [/見張られ/,'comment','え、それどこに書いてあったんですか？兄が残したのかも……。'],[/robots|ロボット/i,'robots','「管理画面は別の場所へ」……？'],
+ [/わさび/,'wasabi','わさび漬、静岡が発祥なんですね！'],[/やぶきた|青島|胸像/,'bust','お茶やみかんの人まで像があるんですね。']];
+ for(const [re,k,msg] of H){if(re.test(v)){if(!S.hidden[k]){S.hidden[k]=1;save()}say([msg]);return true}}return false}
+// --- カメラ（ARは後で差し込む。今は枠だけ） ---
+let camOK=()=>{};$('#camBtn').onclick=async e=>{e.preventDefault();$('#cam').style.display='block';
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('#cam video').srcObject=s}catch(err){$('#cam .msg').textContent='カメラを使えませんでした'}
+ if(location.search.includes('debug'))setTimeout(()=>camOK(),1500)};
+$('#cam .close').onclick=()=>{const v=$('#cam video');v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());$('#cam').style.display='none'};
+window.camFound=()=>camOK(); // ARが目印を見つけたら呼ぶ
+// --- 花火 ---
+function fireworks(){const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let ps=[];
+ for(let n=0;n<6;n++)setTimeout(()=>{const cx=Math.random()*c.width,cy=c.height*(.2+Math.random()*.3),h=Math.random()*360;
+  for(let i=0;i<80;i++){const a=Math.random()*6.28,s=1+Math.random()*4;ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:80,h})}},n*500);
+ (function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l--;x.fillStyle=`hsla(${p.h},90%,60%,${p.l/80})`;x.fillRect(p.x,p.y,3,3)});
+  ps=ps.filter(p=>p.l>0);if(ps.length||Date.now()-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();const t0=Date.now()}
+// --- 物語 ---
+async function story(){
+ if(S.step<1){await say(['はじめまして！梅子です。','ここに入ってきたってことは、凄腕の方ってことですよね〜。静岡の人に頼みたいことがあるんです！']);
+  await choices(['困ってるらしいですね。力になりますよ']);
+  await say(['ありがとうございます！','兄の松太郎が、3日前から帰ってこないんです。電話もつながらなくて。','兄のスマホの最後の位置が、新静岡駅の近くなんです。','……もしかして今、その辺にいます？！','位置情報をオンにしてもらえますか？兄の近くにいるか、私にも分かるように。']);
+  await choices(['位置情報をオンにする']);startGeo();
+  await say(['兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？','兄の机にあった物を封筒で送りました。届いてますか？','あと、兄のクラウドに最後に残ってた写真がこの3枚です。どこか分かりますか？',
+   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],['梅子','',{img:'img/p3.jpg'}]]);S.step=1;save()}
+ if(S.step<2){const a=arriveAt('yajikita');fallbackButton('yajikita','写真の場所に着いた',60000);await a;
+  await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真と本物、どこか違うところありますか？']);S.step=2;save()}
+ if(S.step<3){await new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|名刺|窓/,r));
+  await say(['このマーク、兄の名刺のと同じ！兄の会社です。','名刺に会社のページが載ってます。見てみてください。']);S.step=3;save()}
+ if(S.step<4){const a=arriveAt('kacchu');fallbackButton('kacchu','甲冑の前に着いた',90000);
+  await a;
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;save()}
+ if(S.step<5){await new Promise(r=>onWord(/銀美|ぎんみ|ようつべ|youtube|チャンネル/i,r));
+  await say(['ようつべ……YouTube？兄の動画かも！探してみます。……ありました！「銀美さんぽ」。','3本ありますね。どれか気になるの、ありますか？']);S.step=5;save()}
+ if(S.step<6){const a=arriveAt('ieyasu');fallbackButton('ieyasu','家康公像の前に着いた',90000);await a;
+  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。']);
+  const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
+  const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
+  await new Promise(r=>{camOK=r});clearTimeout(hint);clearTimeout(hint2);$('#cam').style.display='none';
+  await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;save()}
+ if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
+  await say(['兄の書き置き……「一九」って誰でしょう？','弥次喜多像って、どこにあるんですか？']);S.step=7;save()}
+ if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');fallbackButton('yajikita','弥次喜多像の前に着いた',90000);await a;
+  await say([['1019','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで像になって……なんで俺だけ像がないんだ！'],['1019','',{video:'video/a.mp4'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
+  await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
+  await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
+  await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;save()}
+ if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
+  await new Promise(r=>b.onclick=()=>{b.remove();openAR();setTimeout(r,8000)});
+  await say([['1019','……いいにするか。でも、像は欲しかったなあ。'],['1019','此世をば どりやお暇に 線香の 煙とともに 灰左様なら']]);fireworks();
+  await wait(4000);await say([['松太郎','梅子は私が作ったAIです。私に妹はいません。'],['松太郎','でも、あなたを呼んだのは梅子です。']]);
+  const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;save()}}
+function openAR(){const ios=/iPhone|iPad/.test(navigator.userAgent);const a=document.createElement('a');
+ if(ios){a.rel='ar';a.href='model/ikku.usdz';a.appendChild(document.createElement('img'))}
+ else a.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(new URL('model/ikku.glb',location.href))+'&mode=ar_preferred#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;';
+ document.body.appendChild(a);a.click();a.remove()}
+// --- 起動 ---
+function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
+$('#go').onclick=()=>{pon();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
+if(location.search.includes('debug')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
+ const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();location.reload()};d.appendChild(r);document.body.appendChild(d)}

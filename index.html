@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>梅子</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="start"><h1>静岡の人に、頼みたいことがあります。</h1><button id="go">スタート</button>
+<p style="font-size:12px;color:#999">音が出ます。位置情報とカメラを使います。</p></div>
+<div id="app">
+ <div class="top"><div class="av">梅</div><div><b>梅子</b><small id="st">オンライン</small></div></div>
+ <div id="log"></div>
+ <div class="choices" id="ch"></div>
+ <form class="bar" id="f"><input id="in" placeholder="メッセージを入力" autocomplete="off"><button>送信</button></form>
+ <div class="foot"><a href="#" id="camBtn">カメラ</a><a href="admin.html">管理者サイト</a></div>
+</div>
+<div id="zoom"><button onclick="this.parentNode.style.display='none'">閉じる</button><img></div>
+<div id="cam"><video playsinline muted autoplay></video><div class="fr"><i></i><i></i><i></i><i></i></div><div class="msg">枠の中に合わせてください</div><button class="close">閉じる</button></div>
+<canvas id="fw"></canvas>
+<script src="config.js"></script><script src="app.js"></script></body></html>
