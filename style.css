@@ -18,8 +18,17 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 .bar button{border:0;background:#f08aa3;color:#fff;border-radius:20px;padding:0 16px;font-size:15px}
 .foot{display:flex;justify-content:space-between;padding:6px 14px 10px;background:#fff;font-size:11px}
 .foot a{color:#999}
-#start{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:20;text-align:center;padding:20px}
-#start h1{font-size:20px;font-weight:500}#start button{background:#f08aa3;color:#fff;border:0;border-radius:30px;padding:14px 48px;font-size:18px}
+#start{position:fixed;inset:0;background:#fffaf5;z-index:20;overflow-y:auto}
+.intro{max-width:520px;margin:0 auto;padding:32px 20px 48px}
+.kicker{color:#d6476b;font-size:12px;letter-spacing:.15em;margin:0}
+.intro h1{font-size:28px;line-height:1.4;margin:8px 0 12px}
+.lead{color:#555}
+.intro table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}
+.intro th{text-align:left;white-space:nowrap;color:#888;font-weight:400;padding:8px 12px 8px 0;vertical-align:top;border-bottom:1px solid #eee}
+.intro td{padding:8px 0;border-bottom:1px solid #eee}
+.intro h2{font-size:15px;margin:24px 0 6px;color:#d6476b}
+.intro ul{padding-left:20px;font-size:14px;line-height:1.8;margin:0}
+#go{display:block;width:100%;margin-top:20px;background:#9be28b;color:#222;border:0;border-radius:22px;padding:14px;font-size:16px}
 #zoom{position:fixed;inset:0;background:#000;display:none;z-index:30;overflow:auto}#zoom img{width:250%;max-width:none}
 #zoom button{position:fixed;top:10px;right:10px;z-index:31}
 #cam{position:fixed;inset:0;background:#000;display:none;z-index:25}#cam video{width:100%;height:100%;object-fit:cover}
