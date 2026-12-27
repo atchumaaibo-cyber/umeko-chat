@@ -17,7 +17,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
  const d=document.createElement('div');d.className='m typing'+(who==='1019'?' x':'');d.innerHTML=`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b"><i></i><i></i><i></i></div></div>`;
  log.appendChild(d);log.scrollTop=1e9;return d}
-let lastWho='';async function say(lines){for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
+let lastWho='',sayQ=Promise.resolve(),lastSay=0;let sayN=0;function say(lines){sayN++;const p=sayQ.then(()=>_say(lines)).finally(()=>sayN--);sayQ=p.catch(()=>{});return p}
+async function _say(lines){lastSay=Date.now();for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
  if(lastWho==='1019'&&who!=='1019')await wait(3000);lastWho=who;
  $('#st').textContent='入力中…';const t=who==='1019'?null:typing(who);await wait(Math.min(4200,1300+text.length*75));if(t)t.remove();$('#st').textContent='オンライン';add(who,text,opt||{})}}
 function readMark(){const m=[...log.querySelectorAll('.m.me')].pop();if(m&&!m.querySelector('.rd')){const r=document.createElement('span');r.className='rd';r.textContent='既読';m.prepend(r)}}
@@ -45,7 +46,7 @@ onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)r
 let missN=0,busyUntil=0,lastPick='';
 function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===lastPick);lastPick=x;return x}
 function smalltalk(v){
- if(Date.now()<busyUntil)return;
+ if(Date.now()<busyUntil||sayN>0)return;
  const btn=[...ch.querySelectorAll('button.act')].find(b=>/着いた/.test(b.textContent));
  const T=[[/こんにち|こんばん|おはよ|はじめまして|よろしく/,['こんにちは！来てくれてほんとに心強いです。','よろしくお願いします！','はい、こんにちは〜！']],
   [/ありがと|サンキュ|感謝/,['いえいえ、こちらこそです！','お礼を言うのは私のほうです〜','どういたしまして！']],
@@ -56,7 +57,7 @@ function smalltalk(v){
   [/疲れ|休憩|トイレ|ごはん|お腹/,['ちょっと休みましょう！私はここで待ってます。','無理しないでくださいね。']]];
  for(const [re,a] of T)if(re.test(v)){missN=0;say([pick(a)]);return}
  missN++;
- if(missN>=4){missN=0;busyUntil=Date.now()+40000;setTimeout(()=>say([pick(['お待たせしました！戻りました。','すみません、戻りました〜！'])]),42000);say([pick(['ごめんなさい、今ちょっとバタバタしてて……また後で返しますね！','あっ、兄の部屋から電話が……ちょっと待っててください！','すみません、今手が離せなくて！少ししたら戻ります。'])]);return}
+ if(missN>=5){missN=0;busyUntil=Date.now()+40000;setTimeout(()=>{if(Date.now()-lastSay>38000)say([pick(['お待たせしました！戻りました。','すみません、戻りました〜！'])])},42000);say([pick(['ごめんなさい、今ちょっとバタバタしてて……また後で返しますね！','あっ、兄の部屋から電話が……ちょっと待っててください！','すみません、今手が離せなくて！少ししたら戻ります。'])]);return}
  say([pick(['うーん、どういうことでしょう……？','なるほど……？','えっと、それって兄と関係ありそうですか？','ふむふむ。','気づいたことがあったら、また教えてください。','そうなんですね！','ちょっと私には難しいかも……。','へぇ〜！'])])}
 function hiddenCheck(v){const H=[[/しんど|疲れ|つかれ/,'erai','お兄さん、しんどそう……。「えらい」って、静岡だと疲れてるって意味なんですね。知らなかった。'],
  [/見張られ/,'comment','え、それどこに書いてあったんですか？兄が残したのかも……。'],[/robots|ロボット/i,'robots','「管理画面は別の場所へ」……？'],
@@ -85,39 +86,42 @@ async function story(){
   await say(['位置情報をオンにしてもらえますか？兄の近くにいるか、私にも分かるように。']);
   await choices(['位置情報をオンにする']);startGeo();
   await say(['ありがとうございます！','兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？','兄のクラウドに、最後に残ってた写真がこの2枚です。',
-   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],'どこなんだろう……。兄、ここにいたのかなぁ。','もしこの場所が分かって着いたら、チャットください！']);S.step=1;S.at=S.lines.length;save()}
+   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],'どこなんだろう……。兄、ここにいたのかなぁ。','もしこの場所が分かって着いたら、チャットください！']);S.step=1;S.at=S.lines.length;missN=0;save()}
+ let logoP=null;
+ let logoDone=false;if(S.step<3)onWord(/窓|まど/,v=>{if(logoDone||/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/.test(v))return false;say(['窓がどうしました？'])},false);
+ if(S.step<3)logoP=new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/,r));
  if(S.step<2){const a=arriveAt('yajikita');
-  await a;
-  await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真の場所ですね！何かそこにありそうですか？']);S.step=2;S.at=S.lines.length;save()}
+  const early=await Promise.race([a.then(()=>0),logoP.then(()=>1)]);
+  if(early){delete waiters.yajikita;near.yajikita=1;await say([['1019','……'],'あれ？今なにか出ました？電波かな。']);S.step=2;S.at=S.lines.length;missN=0;save()}
+  else{await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真の場所ですね！何かそこにありそうですか？']);S.step=2;S.at=S.lines.length;missN=0;save()}}
  if(S.step<3){let done=false;
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
   const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
-  onWord(/窓|まど/,v=>{if(done||S.step>=3||/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/.test(v))return false;say(['窓がどうしました？'])},false);
-  await new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/,r));done=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','会社のホームページがあったはず……。何か分かるかも。探してみてもらえますか？']);S.step=3;S.at=S.lines.length;save()}
+  await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
+  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','会社のホームページがあったはず……。何か分かるかも。探してみてもらえますか？']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4){const a=arriveAt('kacchu');
   await a;
-  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;save()}
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;missN=0;save()}
  if(S.step<5){await new Promise(r=>onWord(/銀美|ぎんみ|ようつべ|youtube|チャンネル/i,r));
-  await say(['ようつべ……YouTube？兄の動画かも！探してみます。……ありました！「銀美さんぽ」。','3本ありますね。どれか気になるの、ありますか？']);S.step=5;S.at=S.lines.length;save()}
+  await say(['ようつべ……YouTube？兄の動画かも！探してみます。……ありました！「銀美さんぽ」。','3本ありますね。どれか気になるの、ありますか？']);S.step=5;S.at=S.lines.length;missN=0;save()}
  if(S.step<6){const a=arriveAt('ieyasu');await a;
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
   const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
   await new Promise(r=>{camOK=r});clearTimeout(hint);clearTimeout(hint2);$('#cam').style.display='none';
-  await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;save()}
+  await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
-  await say(['兄の書き置き……「一九」って誰でしょう？','弥次喜多像って、どこにあるんですか？']);S.step=7;S.at=S.lines.length;save()}
+  await say(['兄の書き置き……「一九」って誰でしょう？','弥次喜多像って、どこにあるんですか？']);S.step=7;S.at=S.lines.length;missN=0;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');await a;
   await say([['1019','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで像になって……なんで俺だけ像がないんだ！'],['1019','',{video:'video/a.mp4'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
-  await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。写真と景色の違い、説明板と記事の違い、像にかざすカメラ、静岡の人にしか分からない言葉。自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;save()}
+  await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。写真と景色の違い、説明板と記事の違い、像にかざすカメラ、静岡の人にしか分からない言葉。自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
   await new Promise(r=>b.onclick=()=>{b.remove();openAR();setTimeout(r,8000)});
   await say([['1019','……いいにするか。でも、像は欲しかったなあ。'],['1019','此世をば どりやお暇に 線香の 煙とともに 灰左様なら']]);fireworks();
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
-  const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;save()}}
+  const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
 function openAR(){const ios=/iPhone|iPad/.test(navigator.userAgent);const a=document.createElement('a');
  if(ios){a.rel='ar';a.href='model/ikku.usdz';a.appendChild(document.createElement('img'))}
  else a.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(new URL('model/ikku.glb',location.href))+'&mode=ar_preferred#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;';
