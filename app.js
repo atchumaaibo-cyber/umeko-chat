@@ -127,7 +127,7 @@ async function story(){
   const t2=setTimeout(()=>{if(!iyDone&&!iyHint)say(['兄の動画……もしかして、ぜんぶ同じ場所……？'])},360000);
   const t3=setTimeout(()=>{if(!iyDone){iyHint=true;say(['兄の動画、家康公の像ばっかりなんです。','本丸の家康公の像、行ってみませんか？'])}},540000);
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
-  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。']);
+  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。','この像にも、兄が何か仕込んでる気がします……！']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
   const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
   await new Promise(r=>{camOK=r});clearTimeout(hint);clearTimeout(hint2);$('#cam').style.display='none';
