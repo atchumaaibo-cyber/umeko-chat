@@ -179,6 +179,8 @@ $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直�
 $('#go').onclick=()=>{pon();if(S.step>=6)$('#adminLink').style.display='';$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(/debug=0/.test(location.search))localStorage.removeItem('umeko_dbg');else if(location.search.includes('debug'))localStorage.setItem('umeko_dbg','1');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
+ const J=[['▶ 家康公から',5],['▶ 弥次喜多から',7],['▶ 一九の像から',8]];
+ for(const [t,n] of J){const j=document.createElement('button');j.textContent=t;j.style.background='#ffe7a8';j.onclick=()=>{localStorage.setItem('umeko',JSON.stringify({step:n,at:0,lines:[],hidden:{},stamp:1,ura:1,t3:1}));if(n>=7)localStorage.setItem('umeko_admin','1');else localStorage.removeItem('umeko_admin');location.reload()};d.appendChild(j)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();localStorage.setItem('umeko_dbg','1');location.reload()};d.appendChild(r);document.body.appendChild(d)}
 
 $('#zoom img').onclick=e=>{const zi=e.target,z=$('#zoom');const r=zi.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
