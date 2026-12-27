@@ -19,19 +19,20 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 .foot{display:flex;justify-content:space-between;padding:6px 14px 10px;background:#fff;font-size:11px}
 .foot a{color:#999}
 #start{position:fixed;inset:0;background:#fffaf5;z-index:20;overflow-y:auto;color:#2a2a2a}
-.ph{background:#fff;border-bottom:1px solid #eee}.pw{max-width:520px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.ph{display:none}.pw{max-width:520px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
 .plogo{font-weight:800;font-size:18px;letter-spacing:.05em}.plogo b{color:#d6476b}.porg{font-size:11px;color:#888}
-.kv{position:relative;aspect-ratio:3/4;max-height:88vh;overflow:hidden;background:#111}
-.kv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.05)}
-.kv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,30,.55) 0%,rgba(10,14,30,.05) 35%,rgba(10,14,30,.2) 55%,rgba(10,14,30,.92) 100%)}
-.kvt{position:absolute;inset:0;z-index:1;color:#fff;display:flex;flex-direction:column;padding:22px 20px 20px}
-.kvt .en{font-size:10px;letter-spacing:.3em;color:#f6c1cf;margin:0}
-.kvsub{margin:auto 0 4px;font-size:13px;letter-spacing:.1em;opacity:.9}
-.kvt h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.6);letter-spacing:.04em}
-.kvcopy{margin:0 0 14px;font-size:14px;opacity:.95}
-.kvinfo{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.4);padding-top:10px}
-.kvinfo div{text-align:center}.kvinfo div+div{border-left:1px solid rgba(255,255,255,.3)}
-.kvinfo small{display:block;font-size:10px;opacity:.8}.kvinfo b{font-size:15px}
+.kv{position:relative;aspect-ratio:3/4;max-height:92vh;overflow:hidden;background:#0d1615}
+.kv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,20,.45) 0%,rgba(8,20,20,0) 30%,rgba(8,20,20,.15) 50%,rgba(6,14,14,.9) 100%)}
+.kvt{position:absolute;inset:0;z-index:1;color:#f3f1ea;display:flex;flex-direction:column;padding:20px;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+.kvlogo{align-self:flex-end;text-align:right;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-weight:800;font-size:15px;letter-spacing:.05em}
+.kvlogo b{color:#f08aa3}.kvlogo small{display:block;font-size:8px;font-weight:400;letter-spacing:.15em;opacity:.8}
+.kvcatch{margin:14px 0 0;font-size:20px;line-height:1.6;font-weight:500;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.kvsub{margin:auto 0 6px;font-size:12px;letter-spacing:.08em;opacity:.9}
+.kvt h1{font-size:44px;line-height:1.15;margin:0 0 14px;font-weight:900;letter-spacing:.02em;text-shadow:0 3px 16px rgba(0,0,0,.7)}
+.kvinfo{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.35);padding-top:10px;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.kvinfo div{text-align:center}.kvinfo div+div{border-left:1px solid rgba(255,255,255,.25)}
+.kvinfo small{display:block;font-size:10px;opacity:.75}.kvinfo b{font-size:15px}
 .intro{max-width:520px;margin:0 auto;padding:20px 18px 32px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:11px;border:1px solid #d6476b;color:#d6476b;padding:2px 8px;border-radius:2px}
 .sub{color:#888;font-size:13px;margin:16px 0 0}.intro h1{font-size:28px;line-height:1.35;margin:4px 0 12px}
