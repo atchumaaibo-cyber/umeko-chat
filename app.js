@@ -1,16 +1,17 @@
 const $=s=>document.querySelector(s),log=$('#log'),ch=$('#ch');
-const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];
+const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];S.lines=S.lines.slice(0,S.at||0);
 const save=()=>localStorage.setItem('umeko',JSON.stringify(S));
 let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
  o.frequency.value=kind==='x'?180:880;o.type=kind==='x'?'sawtooth':'sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(kind==='x'?.6:.25));o.start();o.stop(AC.currentTime+.6)}catch(e){}
  if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
 function add(who,html,{img,video,store=true}={}){const d=document.createElement('div');
  d.className='m '+(who==='me'?'me':who==='1019'?'x':'');
+ const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
  let inner=img?`<img src="${img}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:240px;border-radius:10px"></video>`:html;
- d.innerHTML=(who==='me'?'':`<span class="who">${who}</span>`)+`<div class="b">${inner}</div>`;
+ d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
  log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
  const im=d.querySelector('img');if(im)im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').style.display='block'};
- if(who!=='me')pon(who==='1019'?'x':'');}
+ if(who!=='me'&&store)pon(who==='1019'?'x':'');}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function say(lines){for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
@@ -53,40 +54,42 @@ async function story(){
   await say(['えっ、本当ですか！はじめまして、梅子です。','ここに来てくれたってことは、凄腕の方ってことですよね〜。静岡の人に頼みたいことがあったんです！','兄の松太郎が、3日前から帰ってこないんです。電話もつながらなくて。','兄のスマホの最後の位置が、新静岡駅の近くなんです。','……もしかして今、その辺にいます？！','位置情報をオンにしてもらえますか？兄の近くにいるか、私にも分かるように。']);
   await choices(['位置情報をオンにする']);startGeo();
   await say(['兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？','兄の机にあった物を封筒で送りました。届いてますか？','あと、兄のクラウドに最後に残ってた写真がこの3枚です。どこか分かりますか？',
-   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],['梅子','',{img:'img/p3.jpg'}]]);S.step=1;save()}
+   ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],['梅子','',{img:'img/p3.jpg'}]]);S.step=1;S.at=S.lines.length;save()}
  if(S.step<2){const a=arriveAt('yajikita');fallbackButton('yajikita','写真の場所に着いた',60000);await a;
-  await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真と本物、どこか違うところありますか？']);S.step=2;save()}
+  await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真と本物、どこか違うところありますか？']);S.step=2;S.at=S.lines.length;save()}
  if(S.step<3){await new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|名刺|窓/,r));
-  await say(['このマーク、兄の名刺のと同じ！兄の会社です。','名刺に会社のページが載ってます。見てみてください。']);S.step=3;save()}
+  await say(['このマーク、兄の名刺のと同じ！兄の会社です。','名刺に会社のページが載ってます。見てみてください。']);S.step=3;S.at=S.lines.length;save()}
  if(S.step<4){const a=arriveAt('kacchu');fallbackButton('kacchu','甲冑の前に着いた',90000);
   await a;
-  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;save()}
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;save()}
  if(S.step<5){await new Promise(r=>onWord(/銀美|ぎんみ|ようつべ|youtube|チャンネル/i,r));
-  await say(['ようつべ……YouTube？兄の動画かも！探してみます。……ありました！「銀美さんぽ」。','3本ありますね。どれか気になるの、ありますか？']);S.step=5;save()}
+  await say(['ようつべ……YouTube？兄の動画かも！探してみます。……ありました！「銀美さんぽ」。','3本ありますね。どれか気になるの、ありますか？']);S.step=5;S.at=S.lines.length;save()}
  if(S.step<6){const a=arriveAt('ieyasu');fallbackButton('ieyasu','家康公像の前に着いた',90000);await a;
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
   const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
   await new Promise(r=>{camOK=r});clearTimeout(hint);clearTimeout(hint2);$('#cam').style.display='none';
-  await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;save()}
+  await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
-  await say(['兄の書き置き……「一九」って誰でしょう？','弥次喜多像って、どこにあるんですか？']);S.step=7;save()}
+  await say(['兄の書き置き……「一九」って誰でしょう？','弥次喜多像って、どこにあるんですか？']);S.step=7;S.at=S.lines.length;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');fallbackButton('yajikita','弥次喜多像の前に着いた',90000);await a;
   await say([['1019','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで像になって……なんで俺だけ像がないんだ！'],['1019','',{video:'video/a.mp4'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
-  await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。写真と景色の違い、説明板と記事の違い、像にかざすカメラ、静岡の人にしか分からない言葉。自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;save()}
+  await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。写真と景色の違い、説明板と記事の違い、像にかざすカメラ、静岡の人にしか分からない言葉。自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
   await new Promise(r=>b.onclick=()=>{b.remove();openAR();setTimeout(r,8000)});
   await say([['1019','……いいにするか。でも、像は欲しかったなあ。'],['1019','此世をば どりやお暇に 線香の 煙とともに 灰左様なら']]);fireworks();
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
-  const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;save()}}
+  const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;save()}}
 function openAR(){const ios=/iPhone|iPad/.test(navigator.userAgent);const a=document.createElement('a');
  if(ios){a.rel='ar';a.href='model/ikku.usdz';a.appendChild(document.createElement('img'))}
  else a.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(new URL('model/ikku.glb',location.href))+'&mode=ar_preferred#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;';
  document.body.appendChild(a);a.click();a.remove()}
 // --- 起動 ---
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
+if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
+ $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');location.reload()}}}
 $('#go').onclick=()=>{pon();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(location.search.includes('debug')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();location.reload()};d.appendChild(r);document.body.appendChild(d)}
