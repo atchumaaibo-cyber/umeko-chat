@@ -17,7 +17,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
  const d=document.createElement('div');d.className='m typing'+(who==='1019'?' x':'');d.innerHTML=`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b"><i></i><i></i><i></i></div></div>`;
  log.appendChild(d);log.scrollTop=1e9;return d}
-async function say(lines){for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
+let lastWho='';async function say(lines){for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
+ if(lastWho==='1019'&&who!=='1019')await wait(3000);lastWho=who;
  $('#st').textContent='入力中…';const t=who==='1019'?null:typing(who);await wait(Math.min(4200,1300+text.length*75));if(t)t.remove();$('#st').textContent='オンライン';add(who,text,opt||{})}}
 function readMark(){const m=[...log.querySelectorAll('.m.me')].pop();if(m&&!m.querySelector('.rd')){const r=document.createElement('span');r.className='rd';r.textContent='既読';m.prepend(r)}}
 function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{const b=document.createElement('button');b.textContent=t;
@@ -33,9 +34,14 @@ function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b
  b.onclick=()=>{b.remove();arrive(k)};ch.appendChild(b)}},ms)}
 // --- 入力 ---
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
-$('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));handle(v)};
+function handle(v){
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
- setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)};
+ setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)}
+const STAMPS=[['👌','OK！'],['📍','着いたよ！'],['🙆','了解！'],['🙏','ありがとう'],['🤔','？？？'],['💪','まかせて！']];
+STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<span>${e}</span>${t}`;b.onclick=()=>{$('#stamps').classList.remove('on');add('me',`<span class="stp"><span>${e}</span>${t}</span>`);handle(t)};$('#stamps').appendChild(b)});
+$('#stBtn').onclick=()=>$('#stamps').classList.toggle('on');
+onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)return false;arrive(k)},false);
 let missN=0,busyUntil=0,lastPick='';
 function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===lastPick);lastPick=x;return x}
 function smalltalk(v){
@@ -80,22 +86,21 @@ async function story(){
   await choices(['位置情報をオンにする']);startGeo();
   await say(['ありがとうございます！','兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？','兄のクラウドに、最後に残ってた写真がこの2枚です。',
    ['梅子','',{img:'img/p1.jpg'}],['梅子','',{img:'img/p2.jpg'}],'どこなんだろう……。兄、ここにいたのかなぁ。','もしこの場所が分かって着いたら、チャットください！']);S.step=1;S.at=S.lines.length;save()}
- if(S.step<2){const a=arriveAt('yajikita');fallbackButton('yajikita','写真の場所に着いた',60000);
-  onWord(/着いた|ついた|到着|来たよ|きたよ/,()=>{if(!waiters.yajikita)return false;say(['着きました？！','何かそこにありそうですか？'])},false);
+ if(S.step<2){const a=arriveAt('yajikita');
   await a;
   await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真の場所ですね！何かそこにありそうですか？']);S.step=2;S.at=S.lines.length;save()}
  if(S.step<3){let done=false;
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
   const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
-  onWord(/窓|まど/,v=>{if(done||S.step>=3||/ロゴ|マーク|N|Ｎ/i.test(v))return false;say(['窓……？写真の窓、拡大して見てみてもらえますか？'])},false);
-  await new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|^N$|Ｎ|紋/i,r));done=true;clearTimeout(hint);clearTimeout(hint2);
+  onWord(/窓|まど/,v=>{if(done||S.step>=3||/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/.test(v))return false;say(['窓がどうしました？'])},false);
+  await new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/,r));done=true;clearTimeout(hint);clearTimeout(hint2);
   await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','会社のホームページがあったはず……。何か分かるかも。探してみてもらえますか？']);S.step=3;S.at=S.lines.length;save()}
- if(S.step<4){const a=arriveAt('kacchu');fallbackButton('kacchu','甲冑の前に着いた',90000);
+ if(S.step<4){const a=arriveAt('kacchu');
   await a;
   await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;save()}
  if(S.step<5){await new Promise(r=>onWord(/銀美|ぎんみ|ようつべ|youtube|チャンネル/i,r));
   await say(['ようつべ……YouTube？兄の動画かも！探してみます。……ありました！「銀美さんぽ」。','3本ありますね。どれか気になるの、ありますか？']);S.step=5;S.at=S.lines.length;save()}
- if(S.step<6){const a=arriveAt('ieyasu');fallbackButton('ieyasu','家康公像の前に着いた',90000);await a;
+ if(S.step<6){const a=arriveAt('ieyasu');await a;
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
   const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
@@ -103,7 +108,7 @@ async function story(){
   await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
   await say(['兄の書き置き……「一九」って誰でしょう？','弥次喜多像って、どこにあるんですか？']);S.step=7;S.at=S.lines.length;save()}
- if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');fallbackButton('yajikita','弥次喜多像の前に着いた',90000);await a;
+ if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');await a;
   await say([['1019','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで像になって……なんで俺だけ像がないんだ！'],['1019','',{video:'video/a.mp4'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
