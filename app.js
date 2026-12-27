@@ -27,7 +27,7 @@ function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{co
 // --- 位置情報 ---
 const near={};function dist(a,b){const R=6371e3,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
  const x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function startGeo(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{const me={lat:p.coords.latitude,lng:p.coords.longitude};
+let geoFix=0;function startGeo(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{geoFix=Date.now();const me={lat:p.coords.latitude,lng:p.coords.longitude};
  for(const k in PLACES){if(dist(me,PLACES[k])<PLACES[k].r+Math.min(p.coords.accuracy,30))arrive(k)}},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
 const waiters={};function arriveAt(k){return new Promise(r=>{waiters[k]=r})}
 function arrive(k){if(near[k])return;near[k]=1;if(waiters[k]){const r=waiters[k];delete waiters[k];r()}}
@@ -42,7 +42,9 @@ function handle(v){
 const STAMPS=[['tsuita','着いたよ！'],['ok','OK！'],['hatena','？？？'],['matte','ちょっと待って'],['arigato','ありがとう'],['makasete','まかせて！']];
 STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<img src="img/st/${e}.png" alt="${t}">`;b.title=t;b.onclick=()=>{if(!S.stamp){S.stamp=1;save();$('#coach').remove()}add('me',`<img class="stp" src="img/st/${e}.png" alt="${t}">`);handle(t)};$('#stamps').appendChild(b)});
 if(S.stamp)$('#coach').remove();
-onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)return false;arrive(k)},false);
+onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)return false;
+ if(k==='yajikita'&&S.step>=7&&Date.now()-geoFix<60000&&!location.search.includes('debug')){say(['うーん……位置を見ると、まだ数字の場所とはズレてるみたいです。','その場所の、すぐそばまで行ってみてもらえますか？']);return}
+ arrive(k)},false);
 let missN=0,busyUntil=0,lastPick='';
 function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===lastPick);lastPick=x;return x}
 function smalltalk(v){
@@ -125,8 +127,14 @@ async function story(){
   const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97935,138.38455" target="_blank" rel="noopener">34.97935, 138.38455</a>'])},420000);
   S.step=7;S.at=S.lines.length;missN=0;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
-  onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
-  onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;
+  onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
+  onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;
+  await say([['1019','……来たか。'],'あっ、また……！','ここ、数字の場所ですよね。何がありますか？',['1019','1019。この数字の意味、分かるか？']]);
+  let ikDone=false;const ik1=setTimeout(()=>{if(!ikDone)say([['1019','……10と、19だ。'],'じゅう……？いち、ぜろ、いち、きゅう……？'])},60000);
+  const ik2=setTimeout(()=>{if(!ikDone)say([['1019','19。いち、きゅう。……まだ分からんか。'],'すぐそばの説明板に、何か書いてないかな……？'])},150000);
+  const ik3=setTimeout(()=>{if(!ikDone)say(['弥次さん喜多さんの像……。これを書いた人の名前って……？'])},270000);
+  await new Promise(r=>onWord(/一九|いっく|イック|十返舎|じっぺんしゃ/,r));ikDone=true;clearTimeout(ik1);clearTimeout(ik2);clearTimeout(ik3);
+  await say(['一九……！十返舎一九！','書き置きの「一九」って、この人……？','1019って、「いち・きゅう」……一九のこと！？',['1019','やっと分かったか。']]);
   await say([['1019','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで像になって……なんで俺だけ像がないんだ！'],['1019','',{video:'video/a.mp4'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
