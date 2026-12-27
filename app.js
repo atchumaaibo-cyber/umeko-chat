@@ -103,7 +103,12 @@ async function story(){
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
   await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページ、見られないかなぁ。でも名刺にアドレスが見当たらない……。']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレス！','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
-  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['名刺って、裏にも何か書いてあったりしますよね……？'])},120000)}
+  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['名刺って、裏にも何か書いてあったりしますよね……？'])},120000)
+  // 会社サイトに先にたどり着いた（同じブラウザで開いた）とき
+  if(!S.t3){S.t3=Date.now();save()}
+  const seen=()=>{if(S.ura||S.step>=4||!(+localStorage.getItem('nv_seen')>S.t3))return;S.ura=1;clearTimeout(uh);say(['えっ、会社のホームページ、もう見つけたんですか！？すごい……！','あっ……そういえば、兄の机の上に、この名刺が1枚だけぽつんと置いてあったんです。','もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
+  addEventListener('storage',e=>{if(e.key==='nv_seen')seen()});addEventListener('focus',seen);document.addEventListener('visibilitychange',()=>{if(!document.hidden)seen()});seen()}
+ onWord(/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク|x\.gd|zcU44/i,()=>{if(!S.ura||S.step>=6)return false;say(['ホームページはここです！','<a href="https://atchumaaibo-cyber.github.io/norvie-joho/" target="_blank" rel="noopener">ノルヴィエ情報 ホームページ</a>'])},false);
  let ytP=null,ytDone=false;
  if(S.step<5){ytP=new Promise(r=>onWord(/youtube|ユーチューブ|ゆーちゅーぶ|銀美|ぎんみ|ギンミ|さんぽ|散歩|サンポ/i,r));
   onWord(/ようつべ|ヨウツベ/,()=>{if(ytDone)return false;say(['ようつべ……？なんだろう？！'])},false);
@@ -151,8 +156,8 @@ function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='fl
 // --- 起動 ---
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
- $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');location.reload()}}}
-$('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');location.reload()}};
+ $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}}}
+$('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}};
 $('#go').onclick=()=>{pon();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(/debug=0/.test(location.search))localStorage.removeItem('umeko_dbg');else if(location.search.includes('debug'))localStorage.setItem('umeko_dbg','1');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
