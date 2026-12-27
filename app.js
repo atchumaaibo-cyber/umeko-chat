@@ -119,8 +119,14 @@ async function story(){
   await new Promise(r=>{camOK=r});clearTimeout(hint);clearTimeout(hint2);$('#cam').style.display='none';
   await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
-  await say(['兄の書き置き……「一九」って誰でしょう？','弥次喜多像って、どこにあるんですか？']);S.step=7;S.at=S.lines.length;missN=0;save()}
- if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');await a;
+  await say(['兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
+  const h1=setTimeout(()=>{if(S.step<8)say(['数字が2つ……。どこかの場所を表してたりして？'])},120000);
+  const h2=setTimeout(()=>{if(S.step<8)say(['地図アプリの検索に、そのまま入れてみたらどうでしょう？'])},240000);
+  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97935,138.38455" target="_blank" rel="noopener">34.97935, 138.38455</a>'])},420000);
+  S.step=7;S.at=S.lines.length;missN=0;save()}
+ if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
+  onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
+  onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;
   await say([['1019','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで像になって……なんで俺だけ像がないんだ！'],['1019','',{video:'video/a.mp4'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
