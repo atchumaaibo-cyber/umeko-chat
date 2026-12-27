@@ -92,3 +92,10 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 #arv .arb{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:#c8963e;color:#fff;border:0;border-radius:26px;padding:14px 30px;font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap}
 #arv .h{color:#aaa;font-size:13px;margin:0 0 70px}
 #arv .close{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:#fff;border:0;border-radius:20px;padding:10px 24px}
+
+#cam .ar{position:absolute;left:0;right:0;top:18%;text-align:center;opacity:0;transform:translateY(20px) scale(.9);transition:opacity 1.6s,transform 1.6s;pointer-events:none}
+#cam .ar.on{opacity:1;transform:none}
+#cam .ar .taka{width:150px;filter:drop-shadow(0 0 10px rgba(255,210,120,.9));animation:taka 3s ease-in-out infinite}
+@keyframes taka{50%{transform:translateY(-10px)}}
+#cam .ar .q{color:#fff3d0;font:900 24px/1.6 "Noto Serif JP",serif;text-shadow:0 0 8px #000,0 0 16px rgba(255,200,100,.8);margin:12px 0 4px}
+#cam .ar .a{color:#ffe7a8;font:700 16px "Noto Serif JP",serif;text-shadow:0 0 6px #000;letter-spacing:.3em;margin:0}

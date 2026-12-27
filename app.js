@@ -67,10 +67,20 @@ function hiddenCheck(v){const H=[[/しんど|疲れ|つかれ/,'erai','お兄さ
  [/わさび/,'wasabi','わさび漬、静岡が発祥なんですね！'],[/やぶきた|青島|胸像/,'bust','お茶やみかんの人まで像があるんですね。']];
  for(const [re,k,msg] of H){if(re.test(v)){if(!S.hidden[k]){S.hidden[k]=1;save()}say([msg]);return true}}return false}
 // --- カメラ（ARは後で差し込む。今は枠だけ） ---
-let camOK=()=>{};$('#camBtn').onclick=async e=>{e.preventDefault();$('#cam').style.display='block';
+let camOK=()=>{};let camT=null;window.camWait=false;
+function camShow(){const o=$('#cam .ar');if(o.classList.contains('on'))return;o.classList.add('on');$('#cam .msg').textContent='';
+ setTimeout(()=>camOK(),6000)}
+$('#camBtn').onclick=async e=>{e.preventDefault();$('#cam').style.display='block';$('#cam .ar').classList.remove('on');$('#cam .msg').textContent='スマホを立てて、家康公の手のあたりを映してください';
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('#cam video').srcObject=s}catch(err){$('#cam .msg').textContent='カメラを使えませんでした'}
- if(location.search.includes('debug'))setTimeout(()=>camOK(),1500)};
-$('#cam .close').onclick=()=>{const v=$('#cam video');v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());$('#cam').style.display='none'};
+ // 家康公像の近く（またはデバッグ）でだけ、手がかりが浮かぶ
+ const here=window.camWait;
+ if(!here)return;
+ let up=0,got=false;
+ const onOri=ev=>{if(ev.beta==null)return;got=true;const b=Math.abs(ev.beta||0);if(b>55&&b<125){up++;if(up>25){removeEventListener('deviceorientation',onOri);camShow()}}else up=0};
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(err){}
+ addEventListener('deviceorientation',onOri);
+ clearTimeout(camT);camT=setTimeout(()=>{if(!got){removeEventListener('deviceorientation',onOri);camShow()}},4000)};
+$('#cam .close').onclick=()=>{clearTimeout(camT);const v=$('#cam video');v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());$('#cam').style.display='none'};
 window.camFound=()=>camOK(); // ARが目印を見つけたら呼ぶ
 // --- 花火 ---
 function fireworks(){const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let ps=[];
@@ -130,14 +140,14 @@ async function story(){
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。','この像にも、兄が何か仕込んでる気がします……！']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
   const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
-  await new Promise(r=>{camOK=r});clearTimeout(hint);clearTimeout(hint2);$('#cam').style.display='none';
+  window.camWait=true;await new Promise(r=>{camOK=r});window.camWait=false;clearTimeout(hint);clearTimeout(hint2);$('#cam .close').click();
   $('#adminLink').style.display='';
-  await say(['何か浮かびました！パスワードみたい……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;missN=0;save()}
+  await say(['鷹……！？何か浮かんでました！「わしの手に乗るものと、わしが好んだ遊び」……ひらがな4文字。','これ、パスワードのヒントかも……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
   await say(['兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
   const h1=setTimeout(()=>{if(S.step<8)say(['数字が2つ……。どこかの場所を表してたりして？'])},120000);
   const h2=setTimeout(()=>{if(S.step<8)say(['地図アプリの検索に、そのまま入れてみたらどうでしょう？'])},240000);
-  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97717,138.38489" target="_blank" rel="noopener">34.97935, 138.38455</a>'])},420000);
+  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97935, 138.38455</a>'])},420000);
   S.step=7;S.at=S.lines.length;missN=0;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
   onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
