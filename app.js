@@ -93,9 +93,9 @@ async function story(){
  let logoP=null;
  let logoDone=false;if(S.step<3)onWord(/窓|まど/,v=>{if(logoDone||/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/.test(v))return false;say(['窓がどうしました？'])},false);
  if(S.step<3)logoP=new Promise(r=>onWord(/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/,r));
- if(S.step<2){const a=arriveAt('yajikita');
+ if(S.step<2){const a=arriveAt('tatsumi');
   const early=await Promise.race([a.then(()=>0),logoP.then(()=>1)]);
-  if(early){delete waiters.yajikita;near.yajikita=1;await say([['1019','……'],'あれ？今なにか出ました？電波かな。']);S.step=2;S.at=S.lines.length;missN=0;save()}
+  if(early){delete waiters.tatsumi;near.tatsumi=1;await say([['1019','……'],'あれ？今なにか出ました？電波かな。']);S.step=2;S.at=S.lines.length;missN=0;save()}
   else{await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真の場所ですね！何かそこにありそうですか？']);S.step=2;S.at=S.lines.length;missN=0;save()}}
  if(S.step<3){let done=false;
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
@@ -137,7 +137,7 @@ async function story(){
   await say(['兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
   const h1=setTimeout(()=>{if(S.step<8)say(['数字が2つ……。どこかの場所を表してたりして？'])},120000);
   const h2=setTimeout(()=>{if(S.step<8)say(['地図アプリの検索に、そのまま入れてみたらどうでしょう？'])},240000);
-  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97935,138.38455" target="_blank" rel="noopener">34.97935, 138.38455</a>'])},420000);
+  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97717,138.38489" target="_blank" rel="noopener">34.97935, 138.38455</a>'])},420000);
   S.step=7;S.at=S.lines.length;missN=0;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
   onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
