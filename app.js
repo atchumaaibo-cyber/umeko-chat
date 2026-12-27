@@ -99,8 +99,8 @@ async function story(){
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
   const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページにも、きっと何かメッセージがあるはず！','……でも、名刺にアドレスが見当たらないなぁ。']);S.step=3;S.at=S.lines.length;missN=0;save()}
- if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページ、見てみてもらえますか？','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
+  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','あっ……そういえば、兄の机の上に、名刺が1枚だけぽつんと置いてあったんです。','あれも、もしかして兄からのメッセージ……？','写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページ、見られないかなぁ。でも名刺にアドレスが見当たらない……。']);S.step=3;S.at=S.lines.length;missN=0;save()}
+ if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレス！','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
   onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['名刺って、裏にも何か書いてあったりしますよね……？'])},120000)}
  if(S.step<4){const a=arriveAt('kacchu');
   await a;
