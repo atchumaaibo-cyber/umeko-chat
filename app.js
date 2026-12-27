@@ -14,8 +14,12 @@ function add(who,html,{img,video,store=true}={}){const d=document.createElement(
  if(who!=='me'&&store)pon(who==='1019'?'x':'');}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
+ const d=document.createElement('div');d.className='m typing'+(who==='1019'?' x':'');d.innerHTML=`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b"><i></i><i></i><i></i></div></div>`;
+ log.appendChild(d);log.scrollTop=1e9;return d}
 async function say(lines){for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
- $('#st').textContent='入力中…';await wait(Math.min(2200,600+text.length*45));$('#st').textContent='オンライン';add(who,text,opt||{})}}
+ $('#st').textContent='入力中…';const t=who==='1019'?null:typing(who);await wait(Math.min(2400,700+text.length*50));if(t)t.remove();$('#st').textContent='オンライン';add(who,text,opt||{})}}
+function readMark(){const m=[...log.querySelectorAll('.m.me')].pop();if(m&&!m.querySelector('.rd')){const r=document.createElement('span');r.className='rd';r.textContent='既読';m.prepend(r)}}
 function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{const b=document.createElement('button');b.textContent=t;
  b.onclick=()=>{ch.innerHTML='';add('me',t);r(t)};ch.appendChild(b)}))}
 // --- 位置情報 ---
@@ -31,7 +35,23 @@ function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(h.once)handlers.splice(i,1);h.fn(v);return}}
- hiddenCheck(v)||say(['うーん、どういうことでしょう……？','気づいたことがあったら、また教えてください。'])};
+ setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)};
+let missN=0,busyUntil=0,lastPick='';
+function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===lastPick);lastPick=x;return x}
+function smalltalk(v){
+ if(Date.now()<busyUntil)return;
+ const btn=[...ch.querySelectorAll('button.act')].find(b=>/着いた/.test(b.textContent));
+ const T=[[/こんにち|こんばん|おはよ|はじめまして|よろしく/,['こんにちは！来てくれてほんとに心強いです。','よろしくお願いします！','はい、こんにちは〜！']],
+  [/ありがと|サンキュ|感謝/,['いえいえ、こちらこそです！','お礼を言うのは私のほうです〜','どういたしまして！']],
+  [/着いた|ついた|到着/,btn?['着いたら、下の「'+btn.textContent+'」を押してもらえますか？']:['ありがとうございます！まわりをよく見てみてください。','着いたんですね！何か気になるもの、ありますか？']],
+  [/誰|だれ|梅子/,['私は梅子です。松太郎の妹です。','梅子です！兄のこと、よろしくお願いします。']],
+  [/わから|分から|ヒント|難し|むずかし/,['私もまだよく分からなくて……。','写真や説明板と、目の前のものを見比べてみると何かあるかも？','焦らなくて大丈夫です。ゆっくりで！']],
+  [/(笑|w{2,}|ｗ|草)$/,['ふふっ','えへへ','（笑）']],
+  [/疲れ|休憩|トイレ|ごはん|お腹/,['ちょっと休みましょう！私はここで待ってます。','無理しないでくださいね。']]];
+ for(const [re,a] of T)if(re.test(v)){missN=0;say([pick(a)]);return}
+ missN++;
+ if(missN>=4){missN=0;busyUntil=Date.now()+40000;setTimeout(()=>say([pick(['お待たせしました！戻りました。','すみません、戻りました〜！'])]),42000);say([pick(['ごめんなさい、今ちょっとバタバタしてて……また後で返しますね！','あっ、兄の部屋から電話が……ちょっと待っててください！','すみません、今手が離せなくて！少ししたら戻ります。'])]);return}
+ say([pick(['うーん、どういうことでしょう……？','なるほど……？','えっと、それって兄と関係ありそうですか？','ふむふむ。','気づいたことがあったら、また教えてください。','そうなんですね！','ちょっと私には難しいかも……。','へぇ〜！'])])}
 function hiddenCheck(v){const H=[[/しんど|疲れ|つかれ/,'erai','お兄さん、しんどそう……。「えらい」って、静岡だと疲れてるって意味なんですね。知らなかった。'],
  [/見張られ/,'comment','え、それどこに書いてあったんですか？兄が残したのかも……。'],[/robots|ロボット/i,'robots','「管理画面は別の場所へ」……？'],
  [/わさび/,'wasabi','わさび漬、静岡が発祥なんですね！'],[/やぶきた|青島|胸像/,'bust','お茶やみかんの人まで像があるんですね。']];
@@ -90,6 +110,7 @@ function openAR(){const ios=/iPhone|iPad/.test(navigator.userAgent);const a=docu
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
  $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');location.reload()}}}
+$('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');location.reload()}};
 $('#go').onclick=()=>{pon();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(location.search.includes('debug')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();location.reload()};d.appendChild(r);document.body.appendChild(d)}
