@@ -102,3 +102,9 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 
 #adminLink.new{color:#e63946!important;font-weight:700;animation:adm 1.2s ease-in-out 6}
 @keyframes adm{50%{opacity:.3}}
+
+#yar{position:fixed;inset:0;background:#000;display:none;z-index:27}
+#yar .v{position:absolute;inset:0;overflow:hidden}#yar .v video{object-fit:cover}
+#yar .msg{position:absolute;bottom:140px;width:100%;text-align:center;color:#fff;font-size:14px;text-shadow:0 0 4px #000;margin:0}
+#yar .floor{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.85);border:0;border-radius:18px;padding:8px 18px;font-size:13px;white-space:nowrap}
+#yar .close{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:#fff;border:0;border-radius:20px;padding:10px 24px}

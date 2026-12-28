@@ -169,18 +169,20 @@ async function story(){
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
   onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
   onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;
-  await say([['1019','……来たか。'],'あっ、また……！','ここ、数字の場所ですよね。何がありますか？',['1019','1019。この数字の意味、分かるか？']]);
-  let ikDone=false;const ik1=setTimeout(()=>{if(!ikDone)say([['1019','……10と、19だ。'],'じゅう……？いち、ぜろ、いち、きゅう……？'])},60000);
-  const ik2=setTimeout(()=>{if(!ikDone)say([['1019','19。いち、きゅう。……まだ分からんか。'],'すぐそばの説明板に、何か書いてないかな……？'])},150000);
-  const ik3=setTimeout(()=>{if(!ikDone)say(['弥次さん喜多さんの像……。これを書いた人の名前って……？'])},270000);
-  await new Promise(r=>onWord(/一九|いっく|イック|十返舎|じっぺんしゃ/,r));ikDone=true;clearTimeout(ik1);clearTimeout(ik2);clearTimeout(ik3);
-  await say(['一九……！十返舎一九！','書き置きの「一九」って、この人……？','1019って、「いち・きゅう」……一九のこと！？',['1019','やっと分かったか。']]);
+  await say([['1019','……来たか。'],'あっ、また……！','ここ、数字の場所……弥次さん喜多さんの像ですね。',['1019','書き置きに「一九」とあったろう。'],['1019','一九とは誰のことか、分かるか！']]);
+  let ikDone=false;
+  onWord(/一九|いっく|イック/,v=>{if(ikDone||/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/.test(v))return false;say([['1019','……一九、だけか。上の名前まで言ってみろ。']])},false);
+  const ik1=setTimeout(()=>{if(!ikDone)say(['弥次さん喜多さんの像……。すぐそばの説明板に、何か書いてないかな……？'])},60000);
+  const ik2=setTimeout(()=>{if(!ikDone)say(['この2人が出てくるお話……『東海道中膝栗毛』を書いた人って……？'])},150000);
+  const ik3=setTimeout(()=>{if(!ikDone)say([['1019','じっぺん……。ここまで言わせるな。']])},270000);
+  await new Promise(r=>onWord(/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/,r));ikDone=true;clearTimeout(ik1);clearTimeout(ik2);clearTimeout(ik3);
+  await say(['十返舎一九……！','弥次さん喜多さんを書いた人……！','1019って、「いち・きゅう」……一九のこと！？',['1019','やっと分かったか。']]);
   await say([['1019','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで像になって……なんで俺だけ像がないんだ！'],['1019','',{video:'video/a.mp4'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','良くするだ？ふん、気が利くな……'],['1019','……'],'止まった……？']);sys('1019 の動きが止まりました');
   await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。写真と景色の違い、説明板と記事の違い、像にかざすカメラ、静岡の人にしか分からない言葉。自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
-  await new Promise(r=>b.onclick=()=>{b.remove();openAR().then(r)});
+  await new Promise(r=>b.onclick=()=>{b.remove();openYajiAR().then(r)});
   await say([['1019','……いいにするか。でも、像は欲しかったなあ。'],['1019','此世をば どりやお暇に 線香の 煙とともに 灰左様なら']]);fireworks();
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
   const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
@@ -195,17 +197,23 @@ function dbgNext(){if(waitRs.size){[...waitRs].forEach(f=>f());return}
  if(window.camWait){const o=$('#cam .ar');if($('#cam').style.display==='block'&&!o.classList.contains('on')){$('#cam .pw2').textContent=pwText();o.style.left='50%';o.style.top='40%';o.style.visibility='visible';o.classList.add('on');setTimeout(()=>camOK(),3000)}else camOK();return}
  if(S.step>=6&&S.step<7&&!localStorage.getItem('umeko_admin')){localStorage.setItem('umeko_admin','1');return}
  for(let i=handlers.length-1;i>=0;i--){if(handlers[i].once){const h=handlers.splice(i,1)[0];h.fn('');return}}}
+// 弥次喜多像を映して一九を立てる。見つからなければ床に建てる（model-viewer）へ
+function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar .v');y.style.display='block';$('#yar .msg').textContent='弥次さん喜多さんの像を、正面から映してください';
+ let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';res()};
+ $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
+ try{const m=await import('./yaji_ar.js?v=1');ar=await m.startYajiAR(v,{onFound:()=>{$('#yar .msg').textContent='……一九が、弥次さん喜多さんの隣に！'}})}
+ catch(e){console.log('yajiAR',e);$('#yar .msg').textContent='カメラのARが使えないみたいです。下のボタンで床に建ててください'}})}
 // --- 起動 ---
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
  $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}}}
 $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}};
-$('#go').onclick=()=>{pon();if(S.step>=5&&near.ieyasu||S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
+$('#go').onclick=()=>{pon();{const da=localStorage.getItem('umeko_dbg_arrive');if(da){localStorage.removeItem('umeko_dbg_arrive');setTimeout(()=>arrive(da),1500)}}if(S.step>=5&&near.ieyasu||S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(/debug=0/.test(location.search))localStorage.removeItem('umeko_dbg');else if(location.search.includes('debug'))localStorage.setItem('umeko_dbg','1');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const nx=document.createElement('button');nx.textContent='⏭ 次へ';nx.style.background='#ffb3c1';nx.onclick=dbgNext;d.appendChild(nx);
  const J=[['▶ 家康公から',5],['▶ 弥次喜多から',7],['▶ 一九の像から',8]];
- for(const [t,n] of J){const j=document.createElement('button');j.textContent=t;j.style.background='#ffe7a8';j.onclick=()=>{localStorage.setItem('umeko',JSON.stringify({step:n,at:0,lines:[],hidden:{},stamp:1,ura:1,t3:1}));if(n>=7)localStorage.setItem('umeko_admin','1');else localStorage.removeItem('umeko_admin');location.reload()};d.appendChild(j)}
+ for(const [t,n] of J){const j=document.createElement('button');j.textContent=t;j.style.background='#ffe7a8';j.onclick=()=>{localStorage.setItem('umeko',JSON.stringify({step:n,at:0,lines:[],hidden:{},stamp:1,ura:1,t3:1}));if(n>=7)localStorage.setItem('umeko_admin','1');else localStorage.removeItem('umeko_admin');if(n===7)localStorage.setItem('umeko_dbg_arrive','yajikita');location.reload()};d.appendChild(j)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();localStorage.setItem('umeko_dbg','1');location.reload()};d.appendChild(r);document.body.appendChild(d)}
 
 $('#zoom img').onclick=e=>{const zi=e.target,z=$('#zoom');const r=zi.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
