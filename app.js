@@ -29,11 +29,11 @@ function readMark(){const m=[...log.querySelectorAll('.m.me')].pop();if(m&&!m.qu
 function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{const b=document.createElement('button');b.textContent=t;
  b.onclick=()=>{ch.innerHTML='';add('me',t);r(t)};ch.appendChild(b)}))}
 // --- 位置情報 ---
-const near={};function dist(a,b){const R=6371e3,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
+const near={},here={};function dist(a,b){const R=6371e3,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
  const x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 let geoFix=0;function startGeo(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{geoFix=Date.now();const me={lat:p.coords.latitude,lng:p.coords.longitude};
- for(const k in PLACES){if(dist(me,PLACES[k])<PLACES[k].r+Math.min(p.coords.accuracy,30))arrive(k)}},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
-const waiters={};function arriveAt(k){return new Promise(r=>{if(near[k])r();else waiters[k]=r})}
+ for(const k in PLACES){const inn=dist(me,PLACES[k])<PLACES[k].r+Math.min(p.coords.accuracy,30);here[k]=inn;if(inn)arrive(k)}},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
+const waiters={};function arriveAt(k){return new Promise(r=>{if(here[k]){near[k]=1;r()}else waiters[k]=r})}
 function arrive(k){if(near[k])return;near[k]=1;if(waiters[k]){const r=waiters[k];delete waiters[k];r()}}
 function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b=document.createElement('button');b.className='act';b.textContent=label;
  b.onclick=()=>{b.remove();arrive(k)};ch.appendChild(b)}},ms)}
