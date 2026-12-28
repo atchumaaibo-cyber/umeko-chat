@@ -164,17 +164,24 @@ async function story(){
   const t3=setTimeout(()=>{if(!iyDone){iyHint=true;say(['兄の動画、家康公の像ばっかりなんです。','本丸の家康公の像、行ってみませんか？'])}},540000);
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。']);
-  showAdmin();
-  await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。さっきまでなかったのに。','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？']);
-  const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
-  const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
-  window.camWait=true;await new Promise(r=>{camOK=r});window.camWait=false;clearTimeout(hint);clearTimeout(hint2);$('#cam .close').click();
-  await say(['今、像の上に何か浮かびました！「パスワード」……数字が3つ！','これ、さっきの管理者サイトのパスワードかも！']);S.step=6;S.at=S.lines.length;missN=0;save()}
+  await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！']);
+  const logged=()=>!!localStorage.getItem('umeko_admin');let fin=false;
+  const adm=async()=>{if(S.adminShown)return;showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。さっきまでなかったのに。','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
+  onWord(/153|１５３|百五十三/,()=>{if(fin)return false;say(['153……！何かの番号かも。']).then(()=>{if(!S.adminShown)adm();else say(['さっきの管理者サイト、それで入れたりして……？'])})},false);
+  const ht=[setTimeout(()=>{if(!fin)say(['兄、何を撮ってたんだろう……。同じことしてみます？'])},HINT_WAIT_MS*.5),
+   setTimeout(()=>{if(!fin)adm()},HINT_WAIT_MS),
+   setTimeout(()=>{if(!fin){$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'}},HINT_WAIT_MS*2)];
+  window.camWait=true;
+  const how=await Promise.race([new Promise(r=>{camOK=()=>r('cam')}),new Promise(r=>{const t=setInterval(()=>{if(logged()){clearInterval(t);r('login')}},1000)})]);
+  fin=true;window.camWait=false;ht.forEach(clearTimeout);camOK=()=>{};
+  if(how==='cam'){$('#cam .close').click();await say(['今、像の上に何か浮かびました！「パスワード」……数字が3つ！']);
+   if(!S.adminShown){await adm();await say(['……あ、この数字、そこのパスワードかも！'])}else await say(['これ、さっきの管理者サイトのパスワードかも！'])}
+  S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
   await say(['兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
   const h1=setTimeout(()=>{if(S.step<8)say(['数字が2つ……。どこかの場所を表してたりして？'])},120000);
   const h2=setTimeout(()=>{if(S.step<8)say(['地図アプリの検索に、そのまま入れてみたらどうでしょう？'])},240000);
-  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97935, 138.38455</a>'])},420000);
+  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97714, 138.38490</a>'])},420000);
   S.step=7;S.at=S.lines.length;missN=0;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
   onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
@@ -226,7 +233,7 @@ function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,sto
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
  $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}}}
 $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}};
-$('#go').onclick=()=>{pon();{const da=localStorage.getItem('umeko_dbg_arrive');if(da){localStorage.removeItem('umeko_dbg_arrive');setTimeout(()=>arrive(da),1500)}}if(S.step>=5&&near.ieyasu||S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
+$('#go').onclick=()=>{pon();{const da=localStorage.getItem('umeko_dbg_arrive');if(da){localStorage.removeItem('umeko_dbg_arrive');setTimeout(()=>arrive(da),1500)}}if(S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(/debug=0/.test(location.search))localStorage.removeItem('umeko_dbg');else if(location.search.includes('debug'))localStorage.setItem('umeko_dbg','1');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const nx=document.createElement('button');nx.textContent='⏭ 次へ';nx.style.background='#ffb3c1';nx.onclick=dbgNext;d.appendChild(nx);
