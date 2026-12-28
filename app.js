@@ -11,7 +11,11 @@ function add(who,html,{img,video,store=true}={}){const d=document.createElement(
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
  log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
  const im=d.querySelector('.b img:not(.stp)');if(im)im.onclick=()=>{const z=$('#zoom'),zi=$('#zoom img');zi.classList.remove('big');zi.onerror=()=>{zi.onerror=null;zi.src=im.src};zi.src=im.dataset.full||im.src;z.style.display='flex'};
- if(who!=='me'&&store)pon(who==='1019'?'x':'');}
+ if(who!=='me'&&store)pon(who==='1019'?'x':'');
+ if(who==='1019'&&store){const b=d.querySelector('.b');if(b)spark(b)}}
+function spark(el){const r=el.getBoundingClientRect(),cv=document.createElement('canvas'),W=r.width+80,H=r.height+80;cv.width=W;cv.height=H;cv.className='spk';cv.style.cssText=`position:fixed;left:${r.left-40}px;top:${r.top-40}px;width:${W}px;height:${H}px;pointer-events:none;z-index:30`;document.body.appendChild(cv);
+ const x=cv.getContext('2d'),cx=W-30,cy=30,ps=[];const hs=[30,45,0,200];for(let i=0;i<50;i++){const a=Math.random()*6.28,v=.8+Math.random()*2.6;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:50+Math.random()*20,h:hs[i%4]})}
+ (function f(){x.clearRect(0,0,W,H);let n=0;for(const p of ps){if(p.l<=0)continue;n++;p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l--;x.fillStyle=`hsla(${p.h},95%,62%,${p.l/60})`;x.beginPath();x.arc(p.x,p.y,1.6,0,6.283);x.fill()}if(n)requestAnimationFrame(f);else cv.remove()})()}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
 const waitRs=new Set();const wait=ms=>new Promise(r=>{const f=()=>{waitRs.delete(f);clearTimeout(t);r()};const t=setTimeout(f,ms);waitRs.add(f)});
 function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
@@ -99,11 +103,17 @@ $('#cam .close').onclick=()=>{clearTimeout(camT);clearTimeout(camT2);stopMind();
 window.camFound=()=>camOK(); // ARが目印を見つけたら呼ぶ
 function showAdmin(){const a=$('#adminLink');a.style.display='';a.classList.add('new');if(!S.adminShown){S.adminShown=1;save()}}
 // --- 花火 ---
-function fireworks(){const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let ps=[];
- for(let n=0;n<6;n++)setTimeout(()=>{const cx=Math.random()*c.width,cy=c.height*(.2+Math.random()*.3),h=Math.random()*360;
-  for(let i=0;i<80;i++){const a=Math.random()*6.28,s=1+Math.random()*4;ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:80,h})}},n*500);
- (function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l--;x.fillStyle=`hsla(${p.h},90%,60%,${p.l/80})`;x.fillRect(p.x,p.y,3,3)});
-  ps=ps.filter(p=>p.l>0);if(ps.length||Date.now()-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();const t0=Date.now()}
+function fireworks(dur=22000){const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;x.scale(devicePixelRatio,devicePixelRatio);const W=innerWidth,H=innerHeight;let ps=[],rs=[];const t0=Date.now();
+ c.style.background='rgba(5,8,25,.55)';
+ const burst=(cx,cy,big)=>{const h=Math.random()*360,n=big?160:90,sp=big?5.5:3.8,two=Math.random()<.4;
+  for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.05,s=sp*(.55+Math.random()*.45);ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:90+Math.random()*30,m:120,h:two&&i%2?h+120:h,tw:Math.random()<.3})}
+  for(let i=0;i<30;i++){const a=Math.random()*6.283,s=Math.random()*1.2;ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60,m:60,h:45,tw:true})}};
+ const launch=big=>{rs.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*.012+Math.random()*3),ty:H*(.15+Math.random()*.3),big})};
+ let k=0;const iv=setInterval(()=>{if(Date.now()-t0>dur-3000){clearInterval(iv);for(let i=0;i<6;i++)setTimeout(()=>launch(true),i*180);return}launch(k%5===4);if(Math.random()<.35)launch(false);k++},420);
+ (function f(){x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+  rs=rs.filter(r=>{r.y+=r.vy;r.vy*=.985;x.fillStyle='rgba(255,220,150,.9)';x.fillRect(r.x,r.y,2,6);if(r.y<=r.ty||r.vy>-1.2){burst(r.x,r.y,r.big);return false}return true});
+  ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.l--;const al=Math.max(0,p.l/p.m)*(p.tw&&Math.random()<.5?.3:1);x.fillStyle=`hsla(${p.h},95%,${60+20*(1-p.l/p.m)}%,${al})`;x.beginPath();x.arc(p.x,p.y,p.tw?1.2:1.8,0,6.283);x.fill()});
+  ps=ps.filter(p=>p.l>0);if(ps.length||rs.length||Date.now()-t0<dur)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);c.style.background=''}})()}
 // --- 物語 ---
 async function story(){
  if(S.step<1){add('me','困ってるらしいですね。力になりますよ');
@@ -142,7 +152,7 @@ async function story(){
  if(S.step<4){const a=arriveAt('kacchu');
   const early=await Promise.race([a.then(()=>0),ytP.then(()=>1)]);
   if(early){delete waiters.kacchu;near.kacchu=1}
-  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');S.step=4;S.at=S.lines.length;missN=0;save()}
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early)await say(['……それより、甲冑の説明板に何か手がかりありました？','気づいたこと、何でも教えてください！']);S.step=4;S.at=S.lines.length;missN=0;save()}
  if(S.step<5){await ytP;ytDone=true;
   await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
  if(S.step<6){const a=arriveAt('ieyasu');let iyDone=false,iyHint=false;
@@ -183,7 +193,7 @@ async function story(){
   await say([['松太郎','',{video:'video/b.mp4'}],['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。写真と景色の違い、説明板と記事の違い、像にかざすカメラ、静岡の人にしか分からない言葉。自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。'],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
   await new Promise(r=>b.onclick=()=>{b.remove();openYajiAR().then(r)});
-  await say([['1019','……いいにするか。でも、像は欲しかったなあ。'],['1019','此世をば どりやお暇に 線香の 煙とともに 灰左様なら']]);fireworks();
+  await say([['1019','……いいにするか。でも、像は欲しかったなあ。'],['1019','此世をば どりやお暇に 線香の 煙とともに 灰左様なら']]);fireworks(26000);await wait(1500);await say(['えっ……空に……花火！？']);await wait(8000);
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
   const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
 function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='flex';
@@ -203,6 +213,14 @@ function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar
  $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
  try{const m=await import('./yaji_ar.js?v=1');ar=await m.startYajiAR(v,{onFound:()=>{$('#yar .msg').textContent='……一九が、弥次さん喜多さんの隣に！'}})}
  catch(e){console.log('yajiAR',e);$('#yar .msg').textContent='カメラのARが使えないみたいです。下のボタンで床に建ててください'}})}
+// スタートページの写真に小さな花火（一九と花火の伏線）
+(function kvFw(){const kv=document.querySelector('.kv');if(!kv)return;const c=document.createElement('canvas');c.className='kvfw';kv.appendChild(c);const x=c.getContext('2d');let ps=[];
+ const rs=()=>{c.width=kv.clientWidth;c.height=kv.clientHeight};rs();addEventListener('resize',rs);
+ const burst=()=>{const W=c.width,H=c.height,cx=W*(.08+Math.random()*.5),cy=H*(.12+Math.random()*.25),h=[35,0,200,320][Math.random()*4|0],n=80,sp=W/250;
+  for(let i=0;i<n;i++){const a=i/n*6.283,v=sp*(.5+Math.random()*.5);ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:95,h})}};
+ setTimeout(burst,300);const iv=setInterval(()=>{if(!document.body.contains(kv)){clearInterval(iv);return}burst()},2600);
+ (function f(){if(!document.body.contains(kv))return;x.clearRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';
+  ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy=p.vy*.98+.02;p.l--;x.fillStyle=`hsla(${p.h},95%,65%,${p.l/95})`;x.beginPath();x.arc(p.x,p.y,Math.max(1.2,c.width/400),0,6.283);x.fill()});ps=ps.filter(p=>p.l>0);requestAnimationFrame(f)})()})();
 // --- 起動 ---
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
