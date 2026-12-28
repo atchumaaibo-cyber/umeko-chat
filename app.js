@@ -189,7 +189,7 @@ async function story(){
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
   onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
   onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;
-  await say(['あっ、また……！','ここ、数字の場所……弥次さん喜多さんの像ですね。',['1019','',{video:'video/ik1.mp4?1'}],['1019','一九とは誰のことか、分かるか！']]);
+  await say(['あっ、また……！','ここ、数字の場所……弥次さん喜多さんの像ですね。',['1019','',{video:'video/ik1.mp4?2'}],['1019','一九とは誰のことか、分かるか！']]);
   let ikDone=false;
   onWord(/一九|いっく|イック/,v=>{if(ikDone||/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/.test(v))return false;say([['1019','……一九、だけか。上の名前まで言ってみろ。']])},false);
   const ik1=setTimeout(()=>{if(!ikDone)say(['弥次さん喜多さんの像……。すぐそばの説明板に、何か書いてないかな……？'])},60000);
@@ -197,13 +197,13 @@ async function story(){
   const ik3=setTimeout(()=>{if(!ikDone)say([['1019','じっぺん……。ここまで言わせるな。']])},270000);
   await new Promise(r=>onWord(/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/,r));ikDone=true;clearTimeout(ik1);clearTimeout(ik2);clearTimeout(ik3);
   await say(['十返舎一九……！','弥次さん喜多さんを書いた人……！','1019って、「いち・きゅう」……一九のこと！？']);
-  await say([['1019','',{video:'video/a.mp4?1'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
+  await say([['1019','',{video:'video/a.mp4?2'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
-  await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','',{video:'video/ik3.mp4?1'}],'止まった……？']);sys('1019 の動きが止まりました');
-  await say(['あっ……兄から、動画が届きました！',['松太郎','',{video:'video/b.mp4?1'}],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
+  await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','',{video:'video/ik3.mp4?2'}],'止まった……？']);sys('1019 の動きが止まりました');
+  await say(['あっ……兄から、動画が届きました！',['松太郎','',{video:'video/b.mp4?2'}],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
   await new Promise(r=>b.onclick=()=>{b.remove();openYajiAR().then(r)});
-  await say([['1019','',{video:'video/ik4.mp4?1'}]]);fireworks(26000);await wait(1500);await say(['えっ……空に……花火！？']);await wait(8000);
+  await say([['1019','',{video:'video/ik4.mp4?2'}]]);fireworks(26000);await wait(1500);await say(['えっ……空に……花火！？']);await wait(8000);
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
   const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
 function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='flex';
