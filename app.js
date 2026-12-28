@@ -13,7 +13,7 @@ function add(who,html,{img,video,store=true}={}){const d=document.createElement(
  const im=d.querySelector('.b img:not(.stp)');if(im)im.onclick=()=>{const z=$('#zoom'),zi=$('#zoom img');zi.classList.remove('big');zi.onerror=()=>{zi.onerror=null;zi.src=im.src};zi.src=im.dataset.full||im.src;z.style.display='flex'};
  if(who!=='me'&&store)pon(who==='1019'?'x':'');}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const waitRs=new Set();const wait=ms=>new Promise(r=>{const f=()=>{waitRs.delete(f);clearTimeout(t);r()};const t=setTimeout(f,ms);waitRs.add(f)});
 function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
  const d=document.createElement('div');d.className='m typing'+(who==='1019'?' x':'');d.innerHTML=`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b"><i></i><i></i><i></i></div></div>`;
  log.appendChild(d);log.scrollTop=1e9;return d}
@@ -67,21 +67,37 @@ function hiddenCheck(v){const H=[[/しんど|疲れ|つかれ/,'erai','お兄さ
  [/わさび/,'wasabi','わさび漬、静岡が発祥なんですね！'],[/やぶきた|青島|胸像/,'bust','お茶やみかんの人まで像があるんですね。']];
  for(const [re,k,msg] of H){if(re.test(v)){if(!S.hidden[k]){S.hidden[k]=1;save()}say([msg]);return true}}return false}
 // --- カメラ（ARは後で差し込む。今は枠だけ） ---
-let camOK=()=>{};let camT=null;window.camWait=false;
-function camShow(){const o=$('#cam .ar');if(o.classList.contains('on'))return;o.classList.add('on');$('#cam .msg').textContent='';
- setTimeout(()=>camOK(),6000)}
-$('#camBtn').onclick=async e=>{e.preventDefault();$('#cam').style.display='block';$('#cam .ar').classList.remove('on');$('#cam .msg').textContent='スマホを立てて、家康公の手のあたりを映してください';
- try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('#cam video').srcObject=s}catch(err){$('#cam .msg').textContent='カメラを使えませんでした'}
- // 家康公像の近く（またはデバッグ）でだけ、手がかりが浮かぶ
- const here=window.camWait;
- if(!here)return;
- let up=0,got=false;
- const onOri=ev=>{if(ev.beta==null)return;got=true;const b=Math.abs(ev.beta||0);if(b>55&&b<125){up++;if(up>25){removeEventListener('deviceorientation',onOri);camShow()}}else up=0};
- try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(err){}
- addEventListener('deviceorientation',onOri);
- clearTimeout(camT);camT=setTimeout(()=>{if(!got){removeEventListener('deviceorientation',onOri);camShow()}},4000)};
-$('#cam .close').onclick=()=>{clearTimeout(camT);const v=$('#cam video');v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());$('#cam').style.display='none'};
+let camOK=()=>{};let camT=null,camT2=null,mind=null;const PWX=[0x62,0x66,0x60];function pwText(){return PWX.map(c=>String.fromCharCode(c^0x53)).join('')}window.camWait=false;
+// 家康公像（の写真＝ar/ieyasu.mind）を見つけたら、像の上に「パスワード」が浮かぶ
+async function startMind(video){
+ const {Controller}=await import('./lib/mindar/mindar-image.prod.js?v=1');
+ const W=video.videoWidth,H=video.videoHeight;
+ const c=new Controller({inputWidth:W,inputHeight:H,filterMinCF:0.0001,filterBeta:0.01,missTolerance:10,warmupTolerance:3,onUpdate:d=>{
+  if(d.type!=='updateMatrix')return;const o=$('#cam .ar');
+  if(!d.worldMatrix){o.style.visibility='hidden';return}
+  const m=d.worldMatrix,[mw,mh]=c.markerDimensions[d.targetIndex],x=mw/2,y=mh/2;
+  const cx=m[0]*x+m[4]*y+m[12],cy=m[1]*x+m[5]*y+m[13],cz=m[2]*x+m[6]*y+m[14];
+  const f=c.projectionTransform[0][0],sx=f*cx/-cz+W/2,sy=H/2-f*cy/-cz;
+  const r=video.getBoundingClientRect(),k=Math.max(r.width/W,r.height/H),ox=(r.width-W*k)/2,oy=(r.height-H*k)/2;
+  o.style.left=(ox+sx*k)+'px';o.style.top=(oy+sy*k)+'px';o.style.visibility='visible';
+  if(!o.classList.contains('on')){o.classList.add('on');$('#cam .msg').textContent='';clearTimeout(camT);clearTimeout(camT2);setTimeout(()=>camOK(),5000)}
+ }});
+ await c.addImageTargets('ar/ieyasu.mind?v=1');c.dummyRun(video);c.processVideo(video);return c}
+function stopMind(){if(mind){try{mind.stopProcessVideo()}catch(e){}mind=null}}
+$('#camBtn').onclick=async e=>{e.preventDefault();$('#cam').style.display='block';const o=$('#cam .ar');o.classList.remove('on');o.style.visibility='hidden';$('#cam .pw2').textContent=pwText();
+ $('#cam .msg').textContent=window.camWait?'家康公の像を、正面から全体が入るように映してください':'枠の中に合わせてください';
+ const v=$('#cam video');
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});v.srcObject=s;await v.play().catch(()=>{});
+  if(!v.videoWidth)await new Promise(r=>v.onloadedmetadata=r)}catch(err){$('#cam .msg').textContent='カメラを使えませんでした';return}
+ if(!window.camWait)return;
+ try{stopMind();mind=await startMind(v)}catch(err){console.log('mind',err);$('#cam .msg').textContent='うまく読み取れません……'}
+ // 見つからないとき：40秒でヒント、90秒で像なしでも浮かぶ（詰まらないように）
+ clearTimeout(camT);clearTimeout(camT2);
+ camT=setTimeout(()=>{if(!o.classList.contains('on'))$('#cam .msg').textContent='少し離れて、像の上半身が画面いっぱいに入るように……'},40000);
+ camT2=setTimeout(()=>{if(!o.classList.contains('on')){o.style.left='50%';o.style.top='40%';o.style.visibility='visible';o.classList.add('on');$('#cam .msg').textContent='';setTimeout(()=>camOK(),5000)}},90000)};
+$('#cam .close').onclick=()=>{clearTimeout(camT);clearTimeout(camT2);stopMind();const v=$('#cam video');v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());$('#cam').style.display='none'};
 window.camFound=()=>camOK(); // ARが目印を見つけたら呼ぶ
+function showAdmin(){const a=$('#adminLink');a.style.display='';a.classList.add('new');if(!S.adminShown){S.adminShown=1;save()}}
 // --- 花火 ---
 function fireworks(){const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let ps=[];
  for(let n=0;n<6;n++)setTimeout(()=>{const cx=Math.random()*c.width,cy=c.height*(.2+Math.random()*.3),h=Math.random()*360;
@@ -137,12 +153,13 @@ async function story(){
   const t2=setTimeout(()=>{if(!iyDone&&!iyHint)say(['兄の動画……もしかして、ぜんぶ同じ場所……？'])},360000);
   const t3=setTimeout(()=>{if(!iyDone){iyHint=true;say(['兄の動画、家康公の像ばっかりなんです。','本丸の家康公の像、行ってみませんか？'])}},540000);
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
-  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。','この像にも、兄が何か仕込んでる気がします……！']);
+  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。']);
+  showAdmin();
+  await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。さっきまでなかったのに。','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？']);
   const hint=setTimeout(()=>say(['兄、何を撮ってたんだろう……。同じことしてみます？']),HINT_WAIT_MS);
   const hint2=setTimeout(()=>{$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'},HINT_WAIT_MS*2);
   window.camWait=true;await new Promise(r=>{camOK=r});window.camWait=false;clearTimeout(hint);clearTimeout(hint2);$('#cam .close').click();
-  $('#adminLink').style.display='';
-  await say(['鷹……！？何か浮かんでました！「わしの手に乗るものと、わしが好んだ遊び」……ひらがな4文字。','これ、パスワードのヒントかも……。','あっ、チャット画面のいちばん下に「管理者サイト」ってリンクがあります。ずっとあったのかな。']);S.step=6;S.at=S.lines.length;missN=0;save()}
+  await say(['今、像の上に何か浮かびました！「パスワード」……数字が3つ！','これ、さっきの管理者サイトのパスワードかも！']);S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
   await say(['兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
   const h1=setTimeout(()=>{if(S.step<8)say(['数字が2つ……。どこかの場所を表してたりして？'])},120000);
@@ -171,14 +188,22 @@ function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='fl
  if(!window.mvLoaded){window.mvLoaded=1;const sc=document.createElement('script');sc.type='module';sc.src='lib/model-viewer.min.js';document.head.appendChild(sc)}
  $('#arv .mv').innerHTML='<model-viewer src="model/ikku.glb?v=3" ios-src="model/ikku.usdz?v=3" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" alt="十返舎一九の像"><button slot="ar-button" class="arb">ARで像を建てる</button></model-viewer>';
  $('#arv .close').onclick=()=>{v.style.display='none';$('#arv .mv').innerHTML='';res()}})}
+// デバッグ：今の待ちを1つ飛ばす（話し中なら早送り）
+function dbgNext(){if(waitRs.size){[...waitRs].forEach(f=>f());return}
+ const cb=ch.querySelector('button');if(cb){cb.click();return}
+ const ks=Object.keys(waiters);if(ks.length){arrive(ks[ks.length-1]);return}
+ if(window.camWait){const o=$('#cam .ar');if($('#cam').style.display==='block'&&!o.classList.contains('on')){$('#cam .pw2').textContent=pwText();o.style.left='50%';o.style.top='40%';o.style.visibility='visible';o.classList.add('on');setTimeout(()=>camOK(),3000)}else camOK();return}
+ if(S.step>=6&&S.step<7&&!localStorage.getItem('umeko_admin')){localStorage.setItem('umeko_admin','1');return}
+ for(let i=handlers.length-1;i>=0;i--){if(handlers[i].once){const h=handlers.splice(i,1)[0];h.fn('');return}}}
 // --- 起動 ---
 function replay(){S.lines.forEach(([w,h,i,v])=>{add(w,h,{img:i||0,video:v||0,store:false})})}
 if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" alt=""><p>おかえりなさい！<br>梅子とのチャットの続きから再開できます。</p><button id="go">続きから再開する</button><button id="reset">最初からやり直す</button></div>';
  $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}}}
 $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}};
-$('#go').onclick=()=>{pon();if(S.step>=6)$('#adminLink').style.display='';$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
+$('#go').onclick=()=>{pon();if(S.step>=5&&near.ieyasu||S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
 if(/debug=0/.test(location.search))localStorage.removeItem('umeko_dbg');else if(location.search.includes('debug'))localStorage.setItem('umeko_dbg','1');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
+ const nx=document.createElement('button');nx.textContent='⏭ 次へ';nx.style.background='#ffb3c1';nx.onclick=dbgNext;d.appendChild(nx);
  const J=[['▶ 家康公から',5],['▶ 弥次喜多から',7],['▶ 一九の像から',8]];
  for(const [t,n] of J){const j=document.createElement('button');j.textContent=t;j.style.background='#ffe7a8';j.onclick=()=>{localStorage.setItem('umeko',JSON.stringify({step:n,at:0,lines:[],hidden:{},stamp:1,ura:1,t3:1}));if(n>=7)localStorage.setItem('umeko_admin','1');else localStorage.removeItem('umeko_admin');location.reload()};d.appendChild(j)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();localStorage.setItem('umeko_dbg','1');location.reload()};d.appendChild(r);document.body.appendChild(d)}

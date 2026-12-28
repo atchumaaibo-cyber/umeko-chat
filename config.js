@@ -5,6 +5,6 @@ window.PLACES={
   kacchu:{lat:34.97858,lng:138.38512,r:35,name:'城代橋の甲冑'},
   ieyasu:{lat:34.98025,lng:138.38140,r:40,name:'本丸の家康公像'}
 };
-// 管理者サイトのパスワード（ひらがな）のSHA-256。答えはリポジトリに書かない
-window.ADMIN_HASH='ee7143789c60b18955eaf84a878e01f4ca7277826e4755a5bfe7ba43fe739870';
+// 管理者サイトのパスワード（数字3桁）のSHA-256。答えはリポジトリに書かない
+window.ADMIN_HASH='620c9c332101a5bae955c66ae72268fbcd3972766179522c8deede6a249addb7';
 window.HINT_WAIT_MS=3*60*1000;
