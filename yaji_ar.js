@@ -28,6 +28,7 @@ export async function startYajiAR(container,{onFound,onTap}={}){
     if(ray.intersectObject(ikku,true).length){hop=1;onTap&&onTap()}});
   const t0=performance.now();
   renderer.setAnimationLoop(()=>{const t=(performance.now()-t0)/1000;
+    if(shown)anchor.group.visible=true;   // 一度建ったら、人が前に入って見失っても最後の位置に残す
     if(grow<1){grow=Math.min(1,grow+0.02);ikku.scale.setScalar(base*(0.2+0.8*(1-Math.pow(1-grow,3))))}
     else{ikku.rotation.y=Math.sin(t*1.3)*0.12;ikku.rotation.z=Math.sin(t*2.1)*0.02}   // 得意げに少し揺れる
     if(hop>0){hop=Math.max(0,hop-0.03);ikku.position.y=-0.33+Math.sin(hop*Math.PI)*0.06}
