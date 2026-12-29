@@ -103,7 +103,7 @@ $('#camBtn').onclick=async e=>{e.preventDefault();
  {let gi=$('#cam .guide');if(!gi){gi=document.createElement('img');gi.className='guide';$('#cam').appendChild(gi)}gi.src='ar/ieyasu_guide.jpg';gi.style.display=dbg?'block':'none'}
  const box=$('#cam .mind');
  const show=()=>{if(!o.classList.contains('on')){o.classList.add('on');$('#cam .msg').textContent='';clearTimeout(camT);clearTimeout(camT2);setTimeout(()=>camOK(),5000)}};
- try{stopMind();const m=await import('./ieyasu_ar.js?v=1');mind=await m.startIeyasuAR(box,{onFound:()=>{o.style.visibility='visible';show()},onPos:(x,y)=>{o.style.left=x+'px';o.style.top=y+'px'},onLost:()=>{}})}
+ try{stopMind();const m=await import('./ieyasu_ar.js?v=2');mind=await m.startIeyasuAR(box,{pw:pwText(),onFound:()=>{show()},onLost:()=>{}})}
  catch(err){console.log('mind',err);$('#cam .msg').textContent='カメラを使えませんでした'}
  // 見つからないとき：40秒でヒント、90秒で像なしでも浮かぶ（詰まらないように）
  clearTimeout(camT);clearTimeout(camT2);
