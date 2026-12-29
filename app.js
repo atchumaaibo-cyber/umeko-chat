@@ -10,7 +10,7 @@ function add(who,html,{img,video,store=true}={}){const d=document.createElement(
  let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:250px;border-radius:10px"></video>`:html;
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
  log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
- const im=d.querySelector('.b img:not(.stp)');if(im)im.onclick=()=>{const z=$('#zoom'),zi=$('#zoom img');zi.classList.remove('big');zi.onerror=()=>{zi.onerror=null;zi.src=im.src};zi.src=im.dataset.full||im.src;z.style.display='flex'};
+ const im=d.querySelector('.b img:not(.stp)');if(im)im.onclick=()=>openZoom(im);
  if(who!=='me'&&store)pon(who==='1019'?'x':'');
  if(who==='1019'&&store){const b=d.querySelector('.b');if(b)spark(b)}}
 function spark(el){const r=el.getBoundingClientRect(),cv=document.createElement('canvas'),W=r.width+80,H=r.height+80;cv.width=W;cv.height=H;cv.className='spk';cv.style.cssText=`position:fixed;left:${r.left-40}px;top:${r.top-40}px;width:${W}px;height:${H}px;pointer-events:none;z-index:30`;document.body.appendChild(cv);
@@ -140,9 +140,9 @@ async function story(){
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
   const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！','これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページ、見られないかなぁ。でも名刺にアドレスが見当たらない……。']);S.step=3;S.at=S.lines.length;missN=0;save()}
- if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレス！','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
-  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['名刺って、裏にも何か書いてあったりしますよね……？'])},120000)
+  await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページ、見られないかなぁ……。','「ノルヴィエ情報」で検索してみてもらえますか？']);S.step=3;S.at=S.lines.length;missN=0;save()}
+ if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレスも書いてありました！検索で見つからなかったら、こっちからも行けます。','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
+  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['検索で出てきました？','……あっ、名刺って、裏にも何か書いてあったりしますよね……？'])},120000)
   // 会社サイトに先にたどり着いた（同じブラウザで開いた）とき
   if(!S.t3){S.t3=Date.now();save()}
   const seen=()=>{if(S.ura||S.step>=4||!(+localStorage.getItem('nv_seen')>S.t3))return;S.ura=1;clearTimeout(uh);say(['えっ、会社のホームページ、もう見つけたんですか！？すごい……！','あっ……そういえば、兄の机の上に、この名刺が1枚だけぽつんと置いてあったんです。','もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
@@ -246,5 +246,25 @@ if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id
  for(const [t,n] of J){const j=document.createElement('button');j.textContent=t;j.style.background='#ffe7a8';j.onclick=()=>{localStorage.setItem('umeko',JSON.stringify({step:n,at:0,lines:[],hidden:{},stamp:1,ura:1,t3:1}));if(n>=7)localStorage.setItem('umeko_admin','1');else localStorage.removeItem('umeko_admin');if(n===7)localStorage.setItem('umeko_dbg_arrive','yajikita');location.reload()};d.appendChild(j)}
  const r=document.createElement('button');r.textContent='最初から';r.onclick=()=>{localStorage.clear();localStorage.setItem('umeko_dbg','1');location.reload()};d.appendChild(r);document.body.appendChild(d)}
 
-$('#zoom img').onclick=e=>{const zi=e.target,z=$('#zoom');const r=zi.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
- zi.classList.toggle('big');if(zi.classList.contains('big')){z.scrollLeft=fx*zi.offsetWidth-innerWidth/2;z.scrollTop=fy*zi.offsetHeight-innerHeight/2}};
+// 画像の拡大：ページ自体は拡大させず、画像だけを指で拡大・移動する（閉じるボタンは常に同じ大きさ）
+let zs=1,zx=0,zy=0;
+function zApply(){const zi=$('#zoom img');zi.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`}
+function zClamp(){const zi=$('#zoom img'),w=zi.offsetWidth*zs,h=zi.offsetHeight*zs,W=innerWidth,H=innerHeight;
+ const bx=Math.max(0,(w-W)/2),by=Math.max(0,(h-H)/2);zx=Math.min(bx,Math.max(-bx,zx));zy=Math.min(by,Math.max(-by,zy));if(zs<=1){zs=1;zx=0;zy=0}}
+function zAt(ns,cx,cy){const ox=cx-innerWidth/2,oy=cy-innerHeight/2;zx=ox-(ox-zx)*ns/zs;zy=oy-(oy-zy)*ns/zs;zs=ns;zClamp();zApply()}
+function openZoom(im){const z=$('#zoom'),zi=$('#zoom img');zs=1;zx=0;zy=0;zApply();zi.onerror=()=>{zi.onerror=null;zi.src=im.src};zi.src=im.dataset.full||im.src;z.style.display='flex';document.body.classList.add('zooming')}
+function closeZoom(){$('#zoom').style.display='none';document.body.classList.remove('zooming');
+ const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content=c+',maximum-scale=1';setTimeout(()=>{m.content=c},300)}
+$('#zoom button').onclick=e=>{e.stopPropagation();closeZoom()};
+(()=>{const z=$('#zoom');let t0=null,d0=0,s0=1,lastTap=0,px=0,py=0,moved=false;
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ z.addEventListener('touchstart',e=>{if(e.target.tagName==='BUTTON')return;e.preventDefault();moved=false;
+  if(e.touches.length===2){d0=dist(e.touches);s0=zs;}else{px=e.touches[0].clientX;py=e.touches[0].clientY}},{passive:false});
+ z.addEventListener('touchmove',e=>{e.preventDefault();moved=true;
+  if(e.touches.length===2){const t=e.touches,cx=(t[0].clientX+t[1].clientX)/2,cy=(t[0].clientY+t[1].clientY)/2;zAt(Math.min(6,Math.max(1,s0*dist(t)/d0)),cx,cy)}
+  else if(e.touches.length===1){const x=e.touches[0].clientX,y=e.touches[0].clientY;zx+=x-px;zy+=y-py;px=x;py=y;zClamp();zApply()}},{passive:false});
+ z.addEventListener('touchend',e=>{if(e.target.tagName==='BUTTON')return;e.preventDefault();if(e.touches.length===1){px=e.touches[0].clientX;py=e.touches[0].clientY}
+  if(!moved&&e.changedTouches.length===1&&e.touches.length===0){const now=Date.now(),t=e.changedTouches[0];if(now-lastTap<320){zAt(zs>1.2?1:2.8,t.clientX,t.clientY);lastTap=0}else lastTap=now}},{passive:false});
+ ['gesturestart','gesturechange'].forEach(n=>z.addEventListener(n,e=>e.preventDefault()));
+ z.addEventListener('wheel',e=>{e.preventDefault();zAt(Math.min(6,Math.max(1,zs*(e.deltaY<0?1.15:1/1.15))),e.clientX,e.clientY)},{passive:false});
+ z.addEventListener('dblclick',e=>zAt(zs>1.2?1:2.8,e.clientX,e.clientY));})();
