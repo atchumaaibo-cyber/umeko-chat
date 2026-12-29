@@ -223,7 +223,8 @@ async function story(){
   await say(V19('ik4',['ありがとうなぁ……！','これが、俺の像か。','しかも、弥次と喜多の真ん中だ。一番目立つのは、俺だぞ！','駿府に生まれて、江戸で書いて……故郷に、俺の居場所なんか、ねえと思ってた。','最後にひとつ、派手にいかせてもらうぜ。','此世をば　どりやお暇に　線香の　煙とともに　灰左様なら']));fireworks(26000);await wait(1500);await say(['えっ……空に……花火！？']);await wait(8000);
   await say(['……一九さんのこと、調べてみました。','十返舎一九は、駿府……今の静岡の生まれ。江戸に出て『東海道中膝栗毛』を書いて、弥次さん喜多さんを日本中で有名にした人なんです。','なのに、ふるさとの静岡には、弥次さん喜多さんの像はあっても、一九さんの像は……なかったんですね。','それと、さっきの辞世の句。','「此世をば どりやお暇に 線香の 煙とともに 灰左様なら」','この世にお別れして、お線香の煙と一緒に「はい、さようなら」。「灰（はい）」と「はい」をかけた、最後までダジャレの句なんです。','それに、こんな言い伝えもあるそうです。','一九さんは亡くなる前、着物の中にこっそり花火を仕込んでおいて……火葬のときに、それがドーンと打ち上がって、お葬式に来た人たちがびっくり！','元祖・迷惑系、なんて言われることもあるみたいです。','……さっきの花火も、きっとそういうことですよね。','現代でも、みんなに迷惑かけて……一九さんらしいですね。']);
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
-  const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
+  const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}
+ omake()}
 function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='flex';
  if(!window.mvLoaded){window.mvLoaded=1;const sc=document.createElement('script');sc.type='module';sc.src='lib/model-viewer.min.js';document.head.appendChild(sc)}
  $('#arv .mv').innerHTML='<model-viewer src="model/ikku.glb?v=3" ios-src="model/ikku.usdz?v=3" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" alt="十返舎一九の像"><button slot="ar-button" class="arb">ARで像を建てる</button></model-viewer>';
@@ -240,6 +241,13 @@ function dbgNext(){if(waitRs.size){[...waitRs].forEach(f=>f());return}
 const IK_TAP=['おい、触るな！ 銅像だぞ！','弥次、喜多、ちょっと詰めろ。','俺を撮るなら、いい角度でな。','くすぐってぇ！','もっと寄って撮っていいぞ。','どうだ、この堂々とした立ち姿！','……へへっ、照れるじゃねえか。'];let ikTapN=0;
 function ikSay(t){const b=$('#yar .ikb');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function ikTap(){ikSay(IK_TAP[ikTapN++%IK_TAP.length])}
+// おまけ：一九の生家跡伝承地（クリア後）
+window.SEIKA=window.SEIKA||{imgs:['img/seika_tmp.png'],audio:null,lines:[[0,'おっ、ここを見つけたか！おまけだ、ちょいと話してやろう。'],[3.5,'ここが、俺の生まれた家の跡……と言い伝えられてる場所だ。'],[7.5,'俺は駿府の町奉行所に勤める、同心の家の子でな。'],[11,'若い頃に江戸、大坂と渡り歩いて、最後は江戸で物書きになった。'],[15,'そこで書いたのが『東海道中膝栗毛』。弥次さん喜多さんの珍道中よ。'],[19,'あれが大当たりして、二十年も続きを書いたんだぜ。'],[22.5,'……で、生まれた場所にあるのは、この柱一本だ。'],[26,'ま、柱でも、ないよりマシか！帰りに駿府の町、楽しんでいけよ！']]};
+async function omake(){if(!S.omk){S.omk=1;await say(['あっ、おまけ情報です！','一九さんが生まれた家の跡、と言い伝えられている場所が、駿府の町なかにあるそうです。','<a href="https://www.google.com/maps/search/?api=1&query=%E5%8D%81%E8%BF%94%E8%88%8E%E4%B8%80%E4%B9%9D%E7%94%9F%E5%AE%B6%E8%B7%A1%E4%BC%9D%E6%89%BF%E5%9C%B0" target="_blank" rel="noopener">地図で見る（十返舎一九生家跡伝承地）</a>','そこの柱にカメラを向けると……何か起きるかも？']);S.at=S.lines.length;save()}
+ if($('#ch .omk'))return;const b=document.createElement('button');b.className='act omk';b.textContent='🎁 おまけ：一九の生家跡でカメラを向ける';$('#ch').appendChild(b);b.onclick=()=>openSeikaAR()}
+function openSeikaAR(){const y=$('#sar'),v=$('#sar .v'),m=$('#sar .msg'),sub=$('#sar .sub');y.style.display='block';m.textContent='「十返舎一九生家跡伝承地」の柱と説明板を、正面から映してください';sub.textContent='';sub.style.display='none';
+ let ar=null;const end=()=>{ar&&ar.stop();ar=null;y.style.display='none'};$('#sar .close').onclick=end;
+ import('./seika_ar.js?v=1').then(async mod=>{ar=await mod.startSeikaAR(v,{...SEIKA,onFound:()=>{m.textContent=''},onLine:t=>{sub.style.display='block';sub.textContent=t},onEnd:()=>{m.textContent='（もう一度見るときは、閉じてから開き直してください）'}})}).catch(e=>{console.log('seikaAR',e);m.textContent='カメラのARが使えないみたいです'})}
 function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar .v');y.style.display='block';$('#yar .msg').textContent='弥次さん喜多さんの像を、正面から映してください';
  let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';$('#yar .snap').style.display='none';$('#yar .floor').style.display='';$('#yar .shot').style.display='none';const c=$('#yar .close');c.textContent='閉じる';c.classList.remove('next');res()};
  $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
