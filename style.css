@@ -139,3 +139,8 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 .memo{background:#fffdf5;border:1px solid #d8c9a0;border-left:4px solid #b08d3c;padding:10px 12px;font-family:serif;line-height:1.8;border-radius:6px}
 #in.glow{border-color:#e63946!important;box-shadow:0 0 0 3px rgba(230,57,70,.35),0 0 14px rgba(230,57,70,.6);animation:inglow 1.2s ease-in-out infinite}
 @keyframes inglow{50%{box-shadow:0 0 0 5px rgba(230,57,70,.15),0 0 22px rgba(230,57,70,.85)}}
+#thv{position:fixed;left:0;right:0;top:0;bottom:120px;background:#000;display:none;flex-direction:column;z-index:30}
+#thv video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+#thv .tp{display:none;position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:18px;padding:14px 22px;border:0;border-radius:30px;background:#e63946;color:#fff;font-weight:700}
+#thv .tl{max-height:32%;overflow:auto;background:#111;color:#eee;padding:6px 12px;font-size:14px;line-height:1.5;border-top:1px solid #333}
+#thv .tl p{margin:3px 0}#thv .tl b{color:#f4a6b8;margin-right:6px;font-size:12px}#thv .tl p.x b{color:#ffb347}#thv .tl p.me{text-align:right;color:#9fe39f}
