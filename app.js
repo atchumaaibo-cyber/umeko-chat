@@ -237,10 +237,15 @@ function dbgNext(){if(waitRs.size){[...waitRs].forEach(f=>f());return}
  if(S.step>=6&&S.step<7&&!localStorage.getItem('umeko_admin')){localStorage.setItem('umeko_admin','1');return}
  for(let i=handlers.length-1;i>=0;i--){if(handlers[i].once){const h=handlers.splice(i,1)[0];h.fn('');return}}}
 // 弥次喜多像を映して一九を立てる。見つからなければ床に建てる（model-viewer）へ
+const IK_TAP=['おい、触るな！ 銅像だぞ！','弥次、喜多、ちょっと詰めろ。','俺を撮るなら、いい角度でな。','くすぐってぇ！','もっと寄って撮っていいぞ。','どうだ、この堂々とした立ち姿！','……へへっ、照れるじゃねえか。'];let ikTapN=0;
+function ikSay(t){const b=$('#yar .ikb');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function ikTap(){ikSay(IK_TAP[ikTapN++%IK_TAP.length])}
 function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar .v');y.style.display='block';$('#yar .msg').textContent='弥次さん喜多さんの像を、正面から映してください';
- let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';res()};
+ let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';$('#yar .snap').style.display='none';$('#yar .floor').style.display='';$('#yar .shot').style.display='none';const c=$('#yar .close');c.textContent='閉じる';c.classList.remove('next');res()};
  $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
- try{const m=await import('./yaji_ar.js?v=41');ar=await m.startYajiAR(v,{onFound:()=>{if(window._ikFound)return;window._ikFound=1;$('#yar .msg').textContent='……一九が、弥次さん喜多さんの隣に！';setTimeout(()=>{$('#yar .msg').textContent='一九の銅像が、建ちました！';setTimeout(end,3500)},5000)}})}
+ try{const m=await import('./yaji_ar.js?v=5');ar=await m.startYajiAR(v,{onTap:ikTap,onFound:()=>{if(window._ikFound)return;window._ikFound=1;$('#yar .msg').textContent='……一九が、弥次さん喜多さんの真ん中に！';setTimeout(()=>{$('#yar .msg').textContent='一九の銅像が、建ちました！ 一九をタップしてみてください';ikSay('どうだ！ 真ん中が一番似合うだろ！');$('#yar .snap').style.display='block';$('#yar .floor').style.display='none';const c=$('#yar .close');c.textContent='次へ ▶';c.classList.add('next')},5000)}});
+ $('#yar .snap').onclick=()=>{if(!ar||!ar.snap)return;try{const u=ar.snap();const z=$('#yar .shot');z.querySelector('img').src=u;z.querySelector('a').href=u;z.style.display='flex';ikSay('おう、いい男に撮れたろ？')}catch(e){console.log('snap',e)}};
+ $('#yar .shot .x').onclick=()=>{$('#yar .shot').style.display='none'}}
  catch(e){console.log('yajiAR',e);$('#yar .msg').textContent='カメラのARが使えないみたいです。下のボタンで床に建ててください'}})}
 // スタートページの写真に小さな花火（一九と花火の伏線）
 (function kvFw(){const kv=document.querySelector('.kv');if(!kv)return;const c=document.createElement('canvas');c.className='kvfw';kv.appendChild(c);const x=c.getContext('2d');let ps=[];
