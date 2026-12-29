@@ -200,7 +200,7 @@ async function story(){
   await say([['1019','',{video:'video/a.mp4?2'}],'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
   await new Promise(r=>onWord(/いいにする|いいにし/,r,true));
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','',{video:'video/ik3.mp4?2'}],'止まった……？']);sys('1019 の動きが止まりました');
-  await say(['あっ……兄から、動画が届きました！',['松太郎','',{video:'video/b.mp4?2'}],['松太郎','一九の悲しみを和らげてあげてください。あなたのカメラの中に、一九を写してあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
+  await say(['あっ……兄から、動画が届きました！',['松太郎','',{video:'video/b.mp4?2'}],['松太郎','一九の悲しみを和らげてあげてください。'],['松太郎','あなたなら、一九の銅像を建てることができるはず。弥次さん喜多さんの隣に、銅像を建ててあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
   await new Promise(r=>b.onclick=()=>{b.remove();openYajiAR().then(r)});
   await say([['1019','',{video:'video/ik4.mp4?2'}]]);fireworks(26000);await wait(1500);await say(['えっ……空に……花火！？']);await wait(8000);
