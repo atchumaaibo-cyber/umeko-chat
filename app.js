@@ -195,11 +195,13 @@ async function story(){
   S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
   await say(['管理者サイトの文、いつでも見返せるように、ここに貼っておきますね！','<div class="memo">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b>34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で。<br><br>— 松太郎</div>','兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
-  const h1=setTimeout(()=>{if(S.step<8)say(['数字が2つ……。どこかの場所を表してたりして？'])},120000);
-  const h2=setTimeout(()=>{if(S.step<8)say(['地図アプリの検索に、そのまま入れてみたらどうでしょう？'])},240000);
-  const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97714, 138.38490</a>'])},420000);
+  const h1=setTimeout(()=>{if(S.step<8)say(['何の数字だろう……？'])},180000);
+  const h2=setTimeout(()=>{if(S.step<8)say(['……この形の数字、何かで見たことあるような……。'])},360000);
+  const h3=setTimeout(()=>{if(S.step<8)say(['検索してみるといいかも！数字をそのまま、検索や地図アプリに入れてみてください。'])},540000);
+  const h4=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97714, 138.38490</a>'])},720000);
   S.step=7;S.at=S.lines.length;missN=0;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
+  onWord(/34[.．。,、 ]?9771|138[.．。,、 ]?3849|３４|１３８/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['その数字……！','もしかして、地図の場所を表してるのかも。','検索や地図アプリに、そのまま入れてみてください！'])},false);
   onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
   onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;
   await say(['あっ、また……！','ここ、数字の場所……弥次さん喜多さんの像ですね。']);glitch();
