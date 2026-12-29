@@ -163,11 +163,11 @@ async function story(){
  let ytP=null,ytDone=false;
  if(S.step<5){ytP=new Promise(r=>onWord(/youtube|ユーチューブ|ゆーちゅーぶ|銀美|ぎんみ|ギンミ|さんぽ|散歩|サンポ/i,r));
   onWord(/ようつべ|ヨウツベ/,()=>{if(ytDone)return false;say(['ようつべ……？なんだろう？！'])},false);
-  onWord(/甲冑|かっちゅう|鎧|よろい|プラモ|出陣キット|キット|具足/,()=>{if(ytDone)return false;say(waiters.kacchu?['甲冑……！そこに何かあるかも。','行ってみてもらえますか？']:['甲冑の所、何か書いてありませんか？','説明板と、さっきのホームページの文、見比べてみるとか……？'])},false)}
+  onWord(/甲冑|かっちゅう|鎧|よろい|プラモ|出陣キット|キット|具足/,()=>{if(ytDone)return false;say(waiters.kacchu?['甲冑……！そこに何かあるかも。','行ってみてもらえますか？']:['この甲冑にも、きっと何かあるはず！ぜったい！'])},false)}
  if(S.step<4){const a=arriveAt('kacchu');
   const early=await Promise.race([a.then(()=>0),ytP.then(()=>1)]);
   if(early){delete waiters.kacchu;near.kacchu=1}
-  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early)await say(['……それより、甲冑の所で何か手がかりありました？','気づいたこと、何でも教えてください！']);S.step=4;S.at=S.lines.length;missN=0;save()}
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early){await say(['……それより、この甲冑にも、何かありますよ！ぜったい！','気づいたこと、何でも教えてください！']);setTimeout(()=>{if(!ytDone&&S.step<5)say(['近くに説明板とか、何かありませんか？'])},180000)}S.step=4;S.at=S.lines.length;missN=0;save()}
  if(S.step<5){const via=await Promise.race([ytP.then(()=>'yt'),arriveAt('ieyasu').then(()=>'iy')]);ytDone=true;
   if(via==='iy'){window._iyArrived=1;await say(['あっ、家康公の像の所ですね！','……実は兄、YouTubeに「銀美さんぽ」ってチャンネルを持ってて。','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','兄の動画、この家康公の像ばっかり映ってるんです……！'])}
   else await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
