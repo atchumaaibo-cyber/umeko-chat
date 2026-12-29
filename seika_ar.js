@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {MindARThree} from './lib/mindar/mindar-image-three.prod.js';
 const IMW=918,IMH=960;
-export async function startSeikaAR(container,{imgs,audio,lines,onFound,onLine,onEnd}={}){
+export async function startSeikaAR(container,{imgs,audio,actx,lines,onFound,onLine,onEnd}={}){
   const mind=new MindARThree({container,imageTargetSrc:'ar/seika.mind?v=1',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001,missTolerance:30});
   const {renderer,scene,camera}=mind;
   const ld=new THREE.TextureLoader();const tx=await Promise.all(imgs.map(u=>ld.loadAsync(u)));tx.forEach(t=>t.colorSpace=THREE.SRGBColorSpace);
@@ -13,9 +13,9 @@ export async function startSeikaAR(container,{imgs,audio,lines,onFound,onLine,on
   pl.position.set(bx,by+H/2,0.15);pl.visible=false;
   const anchor=mind.addAnchor(0);anchor.group.add(pl);
   let started=false,t0=0,shown=false,au=null,an=null,buf=null;
-  if(audio){au=new Audio(audio);au.preload='auto'}
+  if(audio){au=typeof audio==='string'?new Audio(audio):audio;au.preload='auto'}
   function begin(){if(started)return;started=true;t0=performance.now();
-    if(au){try{const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),src=ac.createMediaElementSource(au);an=ac.createAnalyser();an.fftSize=512;buf=new Uint8Array(an.fftSize);src.connect(an);an.connect(ac.destination);ac.resume()}catch(e){an=null}
+    if(au){try{const AC=window.AudioContext||window.webkitAudioContext,ac=actx||new AC(),src=ac.createMediaElementSource(au);an=ac.createAnalyser();an.fftSize=512;buf=new Uint8Array(an.fftSize);src.connect(an);an.connect(ac.destination);ac.resume()}catch(e){an=null}
       au.play().catch(()=>{});au.onended=()=>{onEnd&&onEnd()}}}
   anchor.onTargetFound=()=>{pl.visible=true;if(!shown){shown=true;onFound&&onFound();begin()}};
   await mind.start();
