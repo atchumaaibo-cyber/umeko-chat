@@ -4,7 +4,7 @@ const save=()=>localStorage.setItem('umeko',JSON.stringify(S));
 let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
  o.frequency.value=kind==='x'?180:880;o.type=kind==='x'?'sawtooth':'sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(kind==='x'?.6:.25));o.start();o.stop(AC.currentTime+.6)}catch(e){}
  if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
-function add(who,html,{img,video,store=true}={}){const d=document.createElement('div');
+function add(who,html,{img,video,store=true}={}){window._lastProg=Date.now();const d=document.createElement('div');
  d.className='m '+(who==='me'?'me':who==='1019'?'x':'');
  const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
  let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:250px;border-radius:10px"></video>`:html;
@@ -152,9 +152,9 @@ async function story(){
   const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
   const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社のホームページ、見られないかなぁ……。','「ノルヴィエ情報」で検索してみてもらえますか？']);S.step=3;S.at=S.lines.length;missN=0;save()}
+  await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?3'}],'会社を調べると、何か出てくるかもですね。']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4&&!S.ura){const ura=()=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);say(['裏ですね！ちょっと待ってください……','あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレスも書いてありました！検索で見つからなかったら、こっちからも行けます。','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
-  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);const uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['検索で出てきました？','……あっ、名刺って、裏にも何か書いてあったりしますよね……？'])},120000)
+  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);let uh=setTimeout(()=>{if(S.ura||S.step>=4)return;say(['「ノルヴィエ情報」で検索してみてもらえますか？']);uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['検索で出てきました？','……あっ、名刺って、裏にも何か書いてあったりしますよね……？'])},180000)},180000)
   // 会社サイトに先にたどり着いた（同じブラウザで開いた）とき
   if(!S.t3){S.t3=Date.now();save()}
   const seen=()=>{if(S.ura||S.step>=4||!(+localStorage.getItem('nv_seen')>S.t3))return;S.ura=1;clearTimeout(uh);say(['えっ、会社のホームページ、もう見つけたんですか！？すごい……！','あっ……そういえば、兄の机の上に、この名刺が1枚だけぽつんと置いてあったんです。','もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
@@ -242,8 +242,8 @@ const IK_TAP=['おい、触るな！ 銅像だぞ！','弥次、喜多、ちょ�
 function ikSay(t){const b=$('#yar .ikb');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function ikTap(){ikSay(IK_TAP[ikTapN++%IK_TAP.length])}
 // おまけ：一九の生家跡伝承地（クリア後）
-window.SEIKA=window.SEIKA||{imgs:['img/seika_close.png?1','img/seika_open.png?1'],seq:[{who:'ikku',audio:'audio/s01.mp3?1',text:'おっ、ここを見つけたか！おまけだ、ちょいと話してやろう。'},{who:'ikku',audio:'audio/s02.mp3?1',text:'ここが、俺の生まれた家の跡……と言い伝えられてる場所だ。'},{who:'ikku',audio:null,text:'……細けえ説明は苦手でな。ユウマ、ヘルプ！'},{who:'yuma',audio:null,text:'ワン！呼ばれて飛び出て、ユウマです！'},{who:'yuma',audio:null,text:'一九さんは、駿府の町奉行所に勤める、同心の家に生まれました。'},{who:'yuma',audio:null,text:'若いころは江戸や大坂で働いて、やがて江戸で物書きになりました。'},{who:'yuma',audio:null,text:'そして書いたのが『東海道中膝栗毛』です！弥次さん喜多さんの旅のお話で、大人気になりました。'},{who:'yuma',audio:null,text:'続きは二十年も書かれたそうです。すごいです、ワン！'},{who:'ikku',audio:'audio/s04.mp3?1',text:'……で、生まれた場所にあるのは、この柱一本だ。'},{who:'ikku',audio:'audio/s05.mp3?1',text:'ま、柱でも、ないよりマシか！帰りに駿府の町、楽しんでいけよ！'}]};
-window.TAKE=window.TAKE||{seq:[{audio:null,mood:'happy',text:'ピーッ！ピヨです！ここに来たってことは、ゲームをクリアした人ですね！'},{audio:null,mood:'relaxed',text:'この像は、竹千代くん。のちの徳川家康さんの、子どものころの姿です。'},{audio:null,mood:'relaxed',text:'竹千代くんは、八歳から十九歳まで、人質として駿府で暮らしていたんです。'},{audio:null,mood:'happy',text:'そのころに学んだことが、のちに天下を取る力になったって言われてます。'},{audio:null,mood:'surprised',text:'……あれ？ピヨ、何の話してましたっけ？'},{audio:null,mood:'happy',text:'そうそう！家康さんは年をとってから、また駿府に戻ってきて、ここで最後の時を過ごしたんです。駿府城公園の像、見ましたよね！'},{audio:null,mood:'happy',text:'今日は遊んでくれて、ありがとうございました！ピーピー！'}]};
+window.SEIKA=window.SEIKA||{imgs:['img/seika_close.png?1','img/seika_open.png?1'],seq:[{who:'ikku',audio:'audio/s01.mp3?2',text:'おっ、ここを見つけたか！おまけだ、ちょいと話してやろう。'},{who:'ikku',audio:'audio/s02.mp3?2',text:'ここが、俺の生まれた家の跡……と言い伝えられてる場所だ。'},{who:'ikku',audio:'audio/s03.mp3?1',text:'……細けえ説明は苦手でな。ユウマ、ヘルプ！'},{who:'yuma',audio:'audio/y01.mp3?1',text:'ワン！呼ばれて飛び出て、ユウマです！'},{who:'yuma',audio:'audio/y02.mp3?1',text:'一九さんは、駿府の町奉行所に勤める、同心の家に生まれました。'},{who:'yuma',audio:'audio/y03.mp3?1',text:'若いころは江戸や大坂で働いて、やがて江戸で物書きになりました。'},{who:'yuma',audio:'audio/y04.mp3?1',text:'そして書いたのが『東海道中膝栗毛』です！弥次さん喜多さんの旅のお話で、大人気になりました。'},{who:'yuma',audio:'audio/y05.mp3?1',text:'続きは二十年も書かれたそうです。すごいです、ワン！'},{who:'ikku',audio:'audio/s04.mp3?2',text:'……で、生まれた場所にあるのは、この柱一本だ。'},{who:'ikku',audio:'audio/s05.mp3?2',text:'ま、柱でも、ないよりマシか！帰りに駿府の町、楽しんでいけよ！'}]};
+window.TAKE=window.TAKE||{seq:[{audio:'audio/p01.mp3?1',mood:'happy',text:'ピーッ！ピヨです！ここに来たってことは、ゲームをクリアした人ですね！'},{audio:'audio/p02.mp3?1',mood:'relaxed',text:'この像は、竹千代くん。のちの徳川家康さんの、子どものころの姿です。'},{audio:'audio/p03.mp3?1',mood:'relaxed',text:'竹千代くんは、八歳から十九歳まで、人質として駿府で暮らしていたんです。'},{audio:'audio/p04.mp3?1',mood:'happy',text:'そのころに学んだことが、のちに天下を取る力になったって言われてます。'},{audio:'audio/p05.mp3?1',mood:'surprised',text:'……あれ？ピヨ、何の話してましたっけ？'},{audio:'audio/p06.mp3?1',mood:'happy',text:'そうそう！家康さんは年をとってから、また駿府に戻ってきて、ここで最後の時を過ごしたんです。駿府城公園の像、見ましたよね！'},{audio:'audio/p07.mp3?1',mood:'happy',text:'今日は遊んでくれて、ありがとうございました！ピーピー！'}]};
 async function omake(){if(!S.omk){S.omk=1;await say(['あっ、おまけ情報です！','一九さんが生まれた家の跡、と言い伝えられている場所が、駿府の町なかにあるそうです。','<a href="https://www.google.com/maps/search/?api=1&query=%E5%8D%81%E8%BF%94%E8%88%8E%E4%B8%80%E4%B9%9D%E7%94%9F%E5%AE%B6%E8%B7%A1%E4%BC%9D%E6%89%BF%E5%9C%B0" target="_blank" rel="noopener">地図で見る（十返舎一九生家跡伝承地）</a>','そこの柱にカメラを向けると……何か起きるかも？']);S.at=S.lines.length;save()}
  if(!S.omk2){S.omk2=1;await say(['それと、もうひとつ！','集合場所だった静岡駅前の「竹千代君像」にも、カメラを向けてみてください。帰り道にぜひ！']);S.at=S.lines.length;save()}
  if(!$('#ch .omk2')){const b2=document.createElement('button');b2.className='act omk2';b2.textContent='🎁 おまけ：駅前の竹千代君像でカメラを向ける';$('#ch').appendChild(b2);b2.onclick=()=>openTakeAR()}
@@ -256,7 +256,7 @@ function openTakeAR(){if($('#sar').style.display==='block')return;const y=$('#sa
  let ar=null;const end=()=>{ar&&ar.stop();ar=null;y.style.display='none'};$('#sar .close').onclick=end;
  let au=new Audio(TAKE.seq[0].audio||'');au.playsInline=true;au.muted=true;au.play().then(()=>{au.pause();au.currentTime=0;au.muted=false}).catch(()=>{au.muted=false});let actx=null;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
  m.textContent='読み込み中…';
- import('./takechiyo_ar.js?v=1').then(async mod=>{ar=await mod.startTakechiyoAR(v,{...TAKE,audio:au,actx,onFound:()=>{m.textContent=''},onLine:t=>{sub.style.display='block';sub.textContent='ピヨ：'+t;sub.classList.add('pi')},onEnd:()=>{m.textContent='（もう一度見るときは、閉じてから開き直してください）'}});if(m.textContent==='読み込み中…')m.textContent='静岡駅前の「竹千代君像」を、正面から映してください'}).catch(e=>{console.log('takeAR',e);m.textContent='カメラのARが使えないみたいです'})}
+ import('./takechiyo_ar.js?v=2').then(async mod=>{ar=await mod.startTakechiyoAR(v,{...TAKE,audio:au,actx,onFound:()=>{m.textContent=''},onLine:t=>{sub.style.display='block';sub.textContent='ピヨ：'+t;sub.classList.add('pi')},onEnd:()=>{m.textContent='（もう一度見るときは、閉じてから開き直してください）'}});if(m.textContent==='読み込み中…')m.textContent='静岡駅前の「竹千代君像」を、正面から映してください'}).catch(e=>{console.log('takeAR',e);m.textContent='カメラのARが使えないみたいです'})}
 function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar .v');y.style.display='block';$('#yar .msg').textContent='弥次さん喜多さんの像を、正面から映してください';
  let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';$('#yar .snap').style.display='none';$('#yar .floor').style.display='';$('#yar .shot').style.display='none';const c=$('#yar .close');c.textContent='閉じる';c.classList.remove('next');res()};
  $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
@@ -307,3 +307,9 @@ $('#zoom button').onclick=e=>{e.stopPropagation();closeZoom()};
  ['gesturestart','gesturechange'].forEach(n=>z.addEventListener(n,e=>e.preventDefault()));
  z.addEventListener('wheel',e=>{e.preventDefault();zAt(Math.min(6,Math.max(1,zs*(e.deltaY<0?1.15:1/1.15))),e.clientX,e.clientY)},{passive:false});
  z.addEventListener('dblclick',e=>zAt(zs>1.2?1:2.8,e.clientX,e.clientY));})();
+
+// 3分たっても進まないときに「次へ進む」を出す（つまずき救済）
+(function stuck(){window._lastProg=window._lastProg||Date.now();const b=document.createElement('button');b.id='stuck';b.textContent='困ったら：次へ進む ▶';document.body.appendChild(b);
+ b.onclick=()=>{b.style.display='none';window._lastProg=Date.now();try{dbgNext()}catch(e){}};
+ setInterval(()=>{const busy=$('#cam').style.display==='block'||$('#yar').style.display==='block'||$('#sar').style.display==='block'||$('#zoom').style.display==='flex';
+  const show=S.step>=1&&S.step<9&&!busy&&Date.now()-window._lastProg>180000;b.style.display=show?'block':'none'},5000)})();

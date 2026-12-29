@@ -14,11 +14,11 @@ export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,
   const g=await ld.loadAsync('model/piyo.vrm?v=1');const vrm=g.userData.vrm;VRMUtils.rotateVRM0(vrm);
   const pv=vrm.scene;pv.traverse(o=>{o.frustumCulled=false});
   // 身長160cm。像（台座込み）の写真の高さ≒1.6m とみて、写真の高さの約0.75倍
-  const Hh=IMH/IMW*0.75,s=Hh/1.6;pv.scale.setScalar(s);
-  const by=(IMH/2-IMH*0.93)/IMW;pv.position.set(0.62,by,0.2);pv.rotation.y=Math.PI-0.35;pv.visible=false;anchor.group.add(pv);
+  const Hh=IMH/IMW*0.6,s=Hh/1.6;pv.scale.setScalar(s);
+  const by=(IMH/2-IMH*0.93)/IMW;pv.position.set(0.5,by,0.15);pv.rotation.y=-0.4;pv.visible=false;anchor.group.add(pv);
   const H=vrm.humanoid,bone=n=>H.getNormalizedBoneNode(n),E=vrm.expressionManager;
   // 腕を下ろす（Tポーズ解除）
-  const la=bone('leftUpperArm'),ra=bone('rightUpperArm');if(la)la.rotation.z=1.2;if(ra)ra.rotation.z=-1.2;
+  const la=bone('leftUpperArm'),ra=bone('rightUpperArm');if(la)la.rotation.z=-1.2;if(ra)ra.rotation.z=1.2;
   let an=null,buf=null;const au=audio;
   function hook(){if(an||!au)return;try{const AC=window.AudioContext||window.webkitAudioContext,ac=actx||new AC(),src=ac.createMediaElementSource(au);an=ac.createAnalyser();an.fftSize=512;buf=new Uint8Array(an.fftSize);src.connect(an);an.connect(ac.destination);ac.resume()}catch(e){an=null}}
   let cur=null,shown=false,t0=0,lvl=0,mood='happy';
@@ -36,7 +36,7 @@ export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,
       // 立ち姿のゆれと、話すときの手振り
       const sp=bone('spine');if(sp){sp.rotation.z=Math.sin(t*1.2)*0.03;sp.rotation.x=Math.sin(t*0.9)*0.02}
       const hd=bone('head');if(hd){hd.rotation.y=Math.sin(t*0.7)*0.12;hd.rotation.z=Math.sin(t*1.1)*0.05}
-      if(ra)ra.rotation.z=-1.2+(cur?Math.max(0,Math.sin(t*2.2))*0.5:0);const rl=bone('rightLowerArm');if(rl)rl.rotation.y=cur?-0.6-Math.sin(t*2.2)*0.3:0;}
+      if(ra)ra.rotation.z=1.2-(cur?Math.max(0,Math.sin(t*2.2))*0.5:0);const rl=bone('rightLowerArm');if(rl)rl.rotation.y=cur?0.6+Math.sin(t*2.2)*0.3:0;}
     let open=0;
     if(cur&&cur.audio&&an){an.getByteTimeDomainData(buf);let q=0;for(const v of buf){const d=(v-128)/128;q+=d*d}open=Math.min(1,Math.max(0,(Math.sqrt(q/buf.length)-0.02)*6))}
     else if(cur){open=(Math.sin(now/70)+1)/2*(Math.floor(now/400)%4?1:0)}

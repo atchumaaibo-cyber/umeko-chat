@@ -11,3 +11,5 @@ window.HINT_WAIT_MS=3*60*1000;
 
 // できている一九・松太郎の動画（無いものはチャットの文字で出る）
 window.VID={ik3:'video/ik3.mp4?2'};
+
+window.MATSU_IMG='img/matsu.jpg?1';
