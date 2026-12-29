@@ -202,14 +202,16 @@ async function story(){
   await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',['1019','',{video:'video/ik3.mp4?2'}],'止まった……？']);sys('1019 の動きが止まりました');
   await say(['あっ……兄から、動画が届きました！',['松太郎','',{video:'video/b.mp4?2'}],['松太郎','一九の悲しみを和らげてあげてください。'],['松太郎','あなたなら、一九の銅像を建てることができるはず。弥次さん喜多さんの隣に、銅像を建ててあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
-  await new Promise(r=>b.onclick=()=>{b.remove();openYajiAR().then(r)});
+  await new Promise(r=>b.onclick=()=>{b.remove();openYajiAR().then(r)});sys('一九の銅像が建ちました');
   await say([['1019','',{video:'video/ik4.mp4?2'}]]);fireworks(26000);await wait(1500);await say(['えっ……空に……花火！？']);await wait(8000);
+  await say(['……今の、一九さんの辞世の句、調べてみました！','「此世をば どりやお暇に 線香の 煙とともに 灰左様なら」','この世にお別れして、お線香の煙と一緒に「はい、さようなら」。「灰（はい）」と「はい」をかけた、最後までダジャレの句なんです。','それに、こんな言い伝えもあるそうです。','一九さんは亡くなる前、着物の中にこっそり花火を仕込んでおいて……火葬のときに、それがドーンと打ち上がって、お葬式に来た人たちがびっくり！','元祖・迷惑系、なんて言われることもあるみたいです。','……さっきの花火も、きっとそういうことですよね。','現代でも、みんなに迷惑かけて……一九さんらしいですね。']);
   await wait(4000);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
   const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save()}}
 function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='flex';
  if(!window.mvLoaded){window.mvLoaded=1;const sc=document.createElement('script');sc.type='module';sc.src='lib/model-viewer.min.js';document.head.appendChild(sc)}
  $('#arv .mv').innerHTML='<model-viewer src="model/ikku.glb?v=3" ios-src="model/ikku.usdz?v=3" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" alt="十返舎一九の像"><button slot="ar-button" class="arb">ARで像を建てる</button></model-viewer>';
- $('#arv .close').onclick=()=>{v.style.display='none';$('#arv .mv').innerHTML='';res()}})}
+ const cl=()=>{v.style.display='none';$('#arv .mv').innerHTML='';res()};$('#arv .close').onclick=cl;
+ let placed=0;const mv=$('#arv model-viewer');mv&&mv.addEventListener('ar-status',e=>{if(e.detail.status==='object-placed')placed=1;if(e.detail.status==='not-presenting'&&placed)setTimeout(cl,800)})})}
 // デバッグ：今の待ちを1つ飛ばす（話し中なら早送り）
 function dbgNext(){if(waitRs.size){[...waitRs].forEach(f=>f());return}
  const cb=ch.querySelector('button');if(cb){cb.click();return}
@@ -221,7 +223,7 @@ function dbgNext(){if(waitRs.size){[...waitRs].forEach(f=>f());return}
 function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar .v');y.style.display='block';$('#yar .msg').textContent='弥次さん喜多さんの像を、正面から映してください';
  let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';res()};
  $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
- try{const m=await import('./yaji_ar.js?v=1');ar=await m.startYajiAR(v,{onFound:()=>{$('#yar .msg').textContent='……一九が、弥次さん喜多さんの隣に！'}})}
+ try{const m=await import('./yaji_ar.js?v=1');ar=await m.startYajiAR(v,{onFound:()=>{if(window._ikFound)return;window._ikFound=1;$('#yar .msg').textContent='……一九が、弥次さん喜多さんの隣に！';setTimeout(()=>{$('#yar .msg').textContent='一九の銅像が、建ちました！';setTimeout(end,3500)},5000)}})}
  catch(e){console.log('yajiAR',e);$('#yar .msg').textContent='カメラのARが使えないみたいです。下のボタンで床に建ててください'}})}
 // スタートページの写真に小さな花火（一九と花火の伏線）
 (function kvFw(){const kv=document.querySelector('.kv');if(!kv)return;const c=document.createElement('canvas');c.className='kvfw';kv.appendChild(c);const x=c.getContext('2d');let ps=[];
