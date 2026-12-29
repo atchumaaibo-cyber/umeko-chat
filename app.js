@@ -47,8 +47,8 @@ function handle(v){
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
  setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)}
 const STAMPS=[['tsuita','着いたよ！'],['ok','OK！'],['hatena','？？？'],['matte','ちょっと待って'],['arigato','ありがとう'],['makasete','まかせて！']];
-STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<img src="img/st/${e}.png" alt="${t}">`;b.title=t;b.onclick=()=>{if(!S.stamp){S.stamp=1;save();$('#coach').remove()}add('me',`<img class="stp" src="img/st/${e}.png" alt="${t}">`);handle(t)};$('#stamps').appendChild(b)});
-if(S.stamp)$('#coach').remove();
+STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<img src="img/st/${e}.png" alt="${t}">`;b.title=t;b.onclick=()=>{if(!S.stamp){S.stamp=1;save();$('#coach')&&$('#coach').remove()}add('me',`<img class="stp" src="img/st/${e}.png" alt="${t}">`);handle(t)};$('#stamps').appendChild(b)});
+if(S.stamp)$('#coach')&&$('#coach').remove();
 onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)return false;
  if(k==='yajikita'&&S.step>=7&&Date.now()-geoFix<60000&&!location.search.includes('debug')){say(['うーん……位置を見ると、まだ数字の場所とはズレてるみたいです。','その場所の、すぐそばまで行ってみてもらえますか？']);return}
  arrive(k)},false);
