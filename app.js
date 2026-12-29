@@ -90,15 +90,20 @@ async function startMind(video){
   if(!o.classList.contains('on')){o.classList.add('on');$('#cam .msg').textContent='';clearTimeout(camT);clearTimeout(camT2);setTimeout(()=>camOK(),5000)}
  }});
  await c.addImageTargets('ar/ieyasu.mind?v=1');c.dummyRun(video);c.processVideo(video);return c}
-function stopMind(){if(mind){try{mind.stopProcessVideo()}catch(e){}mind=null}}
-$('#camBtn').onclick=async e=>{e.preventDefault();$('#cam').style.display='block';const o=$('#cam .ar');o.classList.remove('on');o.style.visibility='hidden';$('#cam .pw2').textContent=pwText();
+function stopMind(){if(mind){try{mind.stop?mind.stop():mind.stopProcessVideo()}catch(e){}mind=null}$('#cam video').style.display=''}
+$('#camBtn').onclick=async e=>{e.preventDefault();
+ // 一九の像の場面では、カメラは弥次喜多のARを開く
+ const yb=[...ch.querySelectorAll('button.act')].find(x=>/一九の像を建てる/.test(x.textContent));if(yb){yb.click();return}
+ $('#cam').style.display='block';const o=$('#cam .ar');o.classList.remove('on');o.style.visibility='hidden';$('#cam .pw2').textContent=pwText();
  $('#cam .msg').textContent=window.camWait?'家康公の像を、正面から全体が入るように映してください':'枠の中に合わせてください';
- const v=$('#cam video');
- try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});v.srcObject=s;await v.play().catch(()=>{});
-  if(!v.videoWidth)await new Promise(r=>v.onloadedmetadata=r)}catch(err){$('#cam .msg').textContent='カメラを使えませんでした';return}
- const dbg=!!localStorage.getItem('umeko_dbg');if(!window.camWait&&!(S.step>=5)&&!dbg)return;
- if(dbg)$('#cam .msg').textContent='（デバッグ）家康公像を探しています… '+v.videoWidth+'x'+v.videoHeight;
- try{stopMind();mind=await startMind(v)}catch(err){console.log('mind',err);$('#cam .msg').textContent='うまく読み取れません……'}
+ const v=$('#cam video'),dbg=!!localStorage.getItem('umeko_dbg');
+ if(!window.camWait&&!(S.step>=5)&&!dbg){
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=s;await v.play().catch(()=>{})}catch(err){$('#cam .msg').textContent='カメラを使えませんでした'}return}
+ v.style.display='none';if(dbg)$('#cam .msg').textContent='（デバッグ）家康公像を探しています…';
+ const box=$('#cam .mind');
+ const show=()=>{if(!o.classList.contains('on')){o.classList.add('on');$('#cam .msg').textContent='';clearTimeout(camT);clearTimeout(camT2);setTimeout(()=>camOK(),5000)}};
+ try{stopMind();const m=await import('./ieyasu_ar.js?v=1');mind=await m.startIeyasuAR(box,{onFound:()=>{o.style.visibility='visible';show()},onPos:(x,y)=>{o.style.left=x+'px';o.style.top=y+'px'},onLost:()=>{}})}
+ catch(err){console.log('mind',err);$('#cam .msg').textContent='カメラを使えませんでした'}
  // 見つからないとき：40秒でヒント、90秒で像なしでも浮かぶ（詰まらないように）
  clearTimeout(camT);clearTimeout(camT2);
  camT=setTimeout(()=>{if(!o.classList.contains('on'))$('#cam .msg').textContent='少し離れて、像の上半身が画面いっぱいに入るように……'},40000);

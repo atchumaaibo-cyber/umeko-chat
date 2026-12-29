@@ -115,3 +115,5 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 
 .glitch{position:fixed;inset:0;z-index:45;pointer-events:none;animation:gl 1.4s steps(14) forwards;background:repeating-linear-gradient(0deg,rgba(255,255,255,.0) 0 6px,rgba(80,255,240,.25) 6px 8px,rgba(255,40,90,.25) 8px 10px)}
 @keyframes gl{0%{opacity:1;transform:translateX(0);background-color:rgba(255,255,255,.9)}20%{transform:translateX(-14px);background-color:rgba(0,0,0,.6)}40%{transform:translateX(10px);background-color:rgba(255,255,255,.5)}60%{transform:translateX(-6px);background-color:rgba(0,0,0,.4)}80%{transform:translateX(4px)}100%{opacity:0;transform:none}}
+
+#cam .mind{position:absolute;inset:0;overflow:hidden}#cam .mind video{object-fit:cover}
