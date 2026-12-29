@@ -8,3 +8,6 @@ window.PLACES={
 // 管理者サイトのパスワード（数字3桁）のSHA-256。答えはリポジトリに書かない
 window.ADMIN_HASH='620c9c332101a5bae955c66ae72268fbcd3972766179522c8deede6a249addb7';
 window.HINT_WAIT_MS=3*60*1000;
+
+// できている一九・松太郎の動画（無いものはチャットの文字で出る）
+window.VID={ik3:'video/ik3.mp4?2'};
