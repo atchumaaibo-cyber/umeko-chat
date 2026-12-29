@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s),log=$('#log'),ch=$('#ch');
 const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];S.lines=S.lines.slice(0,S.at||0);
-const save=()=>localStorage.setItem('umeko',JSON.stringify(S));
+let PH=0,_ls=S.step;const save=()=>{if(S.step!==_ls){_ls=S.step;PH++}localStorage.setItem('umeko',JSON.stringify(S))};
+// 場面が変わったら出さないヒント（場面＝PH。ステップが進むか、phase() で上がる）
+function later(ms,fn){const p=PH;return setTimeout(()=>{if(PH===p)fn()},ms)}function phase(){PH++}
 let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
  o.frequency.value=kind==='x'?180:880;o.type=kind==='x'?'sawtooth':'sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(kind==='x'?.6:.25));o.start();o.stop(AC.currentTime+.6)}catch(e){}
  if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
@@ -43,7 +45,7 @@ function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b
 // --- 入力 ---
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));handle(v)};
-function handle(v){
+function handle(v){glowOff();
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
  setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)}
 const STAMPS=[['tsuita','着いたよ！'],['ok','OK！'],['hatena','？？？'],['matte','ちょっと待って'],['arigato','ありがとう'],['makasete','まかせて！']];
@@ -128,6 +130,8 @@ function fireworks(dur=22000){const c=$('#fw'),x=c.getContext('2d');c.width=inne
 window.VID=window.VID||{};
 function V19(id,lines){return VID[id]?[['1019','',{video:VID[id]}]]:lines.map(t=>['1019',t])}
 function esc(t){return t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function glowIn(ph,sticky){const i=$('#in');i.classList.add('glow');i.dataset.sticky=sticky?'1':'';if(ph){i.dataset.ph=i.placeholder;i.placeholder=ph}try{i.focus({preventScroll:true})}catch(e){}}
+function glowOff(force){const i=$('#in');if(!i.classList.contains('glow')||(i.dataset.sticky&&!force))return;i.classList.remove('glow');if(i.dataset.ph){i.placeholder=i.dataset.ph;delete i.dataset.ph}}
 function glitch(){const g=document.createElement('div');g.className='glitch';document.body.appendChild(g);try{navigator.vibrate&&navigator.vibrate([80,40,120])}catch(e){}setTimeout(()=>g.remove(),1400)}
 // --- 物語 ---
 async function story(){
@@ -149,12 +153,12 @@ async function story(){
   if(early){delete waiters.tatsumi;near.tatsumi=1;await say([['1019','……'],'あれ？今なにか出ました？電波かな。']);S.step=2;S.at=S.lines.length;missN=0;save()}
   else{await say([['1019','……'],'あれ？今なにか出ました？電波かな。','写真の場所ですね！何かそこにありそうですか？']);S.step=2;S.at=S.lines.length;missN=0;save()}}
  if(S.step<3){let done=false;
-  const hint=setTimeout(()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])},180000);
-  const hint2=setTimeout(()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])},360000);
+  const hint=later(180000,()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])});
+  const hint2=later(360000,()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])});
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
   await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?4'}],'会社のホームページ、見られないかなぁ……。','何か手がかり見つけたら、チャットしてください！']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4&&!S.ura){const ura=(v)=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);const ad=/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク/i.test(v||'');say([...(ad?['アドレス……！そういえば、兄の名刺の裏にありました！','ちょっと待ってください……']:['裏ですね！ちょっと待ってください……']),'あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレスも書いてありました！検索で見つからなかったら、こっちからも行けます。','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
-  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);onWord(/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク/i,v=>{if(S.ura||S.step>=4)return false;return ura(v)},false);let uh=setTimeout(()=>{if(S.ura||S.step>=4)return;say(['「ノルヴィエ情報」で検索してみてもらえますか？','会社のホームページにも、きっと何かメッセージがあるはず！']);uh=setTimeout(()=>{if(!S.ura&&S.step<4)say(['検索で出てきました？','……あっ、名刺って、裏にも何か書いてあったりしますよね……？'])},180000)},180000)
+  onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);onWord(/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク/i,v=>{if(S.ura||S.step>=4)return false;return ura(v)},false);let uh=later(180000,()=>{if(S.ura||S.step>=4)return;say(['「ノルヴィエ情報」で検索してみてもらえますか？','会社のホームページにも、きっと何かメッセージがあるはず！']);uh=later(180000,()=>{if(!S.ura&&S.step<4)say(['検索で出てきました？','……あっ、名刺って、裏にも何か書いてあったりしますよね……？'])})})
   // 会社サイトに先にたどり着いた（同じブラウザで開いた）とき
   if(!S.t3){S.t3=Date.now();save()}
   const seen=()=>{if(S.ura||S.step>=4||!(+localStorage.getItem('nv_seen')>S.t3))return;S.ura=1;clearTimeout(uh);say(['えっ、会社のホームページ、もう見つけたんですか！？すごい……！','あっ……そういえば、兄の机の上に、この名刺が1枚だけぽつんと置いてあったんです。','もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
@@ -167,7 +171,7 @@ async function story(){
  if(S.step<4){const a=arriveAt('kacchu');
   const early=await Promise.race([a.then(()=>0),ytP.then(()=>1)]);
   if(early){delete waiters.kacchu;near.kacchu=1}
-  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early){await say(['……それより、この甲冑にも、何かありますよ！ぜったい！','気づいたこと、何でも教えてください！']);setTimeout(()=>{if(!ytDone&&S.step<5)say(['近くに説明板とか、何かありませんか？'])},180000)}S.step=4;S.at=S.lines.length;missN=0;save()}
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early){await say(['……それより、この甲冑にも、何かありますよ！ぜったい！','気づいたこと、何でも教えてください！']);setTimeout(()=>{if(!ytDone&&S.step===4)say(['近くに説明板とか、何かありませんか？'])},180000)}S.step=4;S.at=S.lines.length;missN=0;save()}
  if(S.step<5){const via=await Promise.race([ytP.then(()=>'yt'),arriveAt('ieyasu').then(()=>'iy')]);ytDone=true;
   if(via==='iy'){window._iyArrived=1;await say(['あっ、家康公の像の所ですね！','……実は兄、YouTubeに「銀美さんぽ」ってチャンネルを持ってて。','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','兄の動画、この家康公の像ばっかり映ってるんです……！'])}
   else await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
@@ -175,18 +179,18 @@ async function story(){
   a.then(()=>{iyDone=true});
   const iyGo=()=>{if(iyDone||iyHint)return false;iyHint=true;say(['……家康公の像！？','兄の動画、そこばっかり映ってる気がします……。','本丸の家康公の像のところ、行ってみてもらえますか？','着いたら教えてください！'])};
   onWord(/家康|いえやす|イエヤス|権現|大御所|鷹|たか|タカ|本丸|駿府城|天守|銅像|像|三体|動画|再生|同じ|角度|撮影|撮って|変|違う|ちがう|おかしい|変わ|気づ|気付|きづ|わかった|分かった|これ|ここ|場所|行く|いく|向か/,iyGo,false);
-  const t1=setTimeout(()=>{if(!iyDone&&!iyHint)say(['動画、何本か見てみました？どの動画にも映ってるもの、ないですか？'])},180000);
-  const t2=setTimeout(()=>{if(!iyDone&&!iyHint)say(['兄の動画……もしかして、ぜんぶ同じ場所……？'])},360000);
-  const t3=setTimeout(()=>{if(!iyDone){iyHint=true;say(['兄の動画、家康公の像ばっかりなんです。','本丸の家康公の像、行ってみませんか？'])}},540000);
+  const t1=later(180000,()=>{if(!iyDone&&!iyHint)say(['動画、何本か見てみました？どの動画にも映ってるもの、ないですか？'])});
+  const t2=later(360000,()=>{if(!iyDone&&!iyHint)say(['兄の動画……もしかして、ぜんぶ同じ場所……？'])});
+  const t3=later(540000,()=>{if(!iyDone){iyHint=true;say(['兄の動画、家康公の像ばっかりなんです。','本丸の家康公の像、行ってみませんか？'])}});
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。','……そういえば、兄のメッセージって、モニュメントとか銅像の所ばかりですよね。','銅像が、カギなのかも……！']);
   await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！']);
   const logged=()=>!!localStorage.getItem('umeko_admin');let fin=false;
   const adm=async()=>{if(S.adminShown)return;showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。さっきまでなかったのに。','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
   onWord(/153|１５３|百五十三/,()=>{if(fin)return false;say(['153……！何かの番号かも。']).then(()=>{if(!S.adminShown)adm();else say(['さっきの管理者サイト、それで入れたりして……？'])})},false);
-  const ht=[setTimeout(()=>{if(!fin)say(['兄、何を撮ってたんだろう……。同じことしてみます？'])},HINT_WAIT_MS*.5),
-   setTimeout(()=>{if(!fin)adm()},HINT_WAIT_MS),
-   setTimeout(()=>{if(!fin){$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'}},HINT_WAIT_MS*2)];
+  const ht=[later(HINT_WAIT_MS*.5,()=>{if(!fin)say(['兄、何を撮ってたんだろう……。同じことしてみます？'])}),
+   later(HINT_WAIT_MS,()=>{if(!fin)adm()}),
+   later(HINT_WAIT_MS*2,()=>{if(!fin){$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'}})];
   window.camWait=true;
   const how=await Promise.race([new Promise(r=>{camOK=()=>r('cam')}),new Promise(r=>{const t=setInterval(()=>{if(logged()){clearInterval(t);r('login')}},1000)})]);
   fin=true;window.camWait=false;ht.forEach(clearTimeout);camOK=()=>{};
@@ -195,26 +199,29 @@ async function story(){
   S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
   await say(['管理者サイトの文、いつでも見返せるように、ここに貼っておきますね！','<div class="memo">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b>34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で。<br><br>— 松太郎</div>','兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
-  const h1=setTimeout(()=>{if(S.step<8)say(['何の数字だろう……？'])},180000);
-  const h2=setTimeout(()=>{if(S.step<8)say(['……この形の数字、何かで見たことあるような……。'])},360000);
-  const h3=setTimeout(()=>{if(S.step<8)say(['検索してみるといいかも！数字をそのまま、検索や地図アプリに入れてみてください。'])},540000);
-  const h4=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97714, 138.38490</a>'])},720000);
+  S.step=7;S.at=S.lines.length;save();
+  const h1=later(180000,()=>{if(S.step<8)say(['何の数字だろう……？'])});
+  const h2=later(360000,()=>{if(S.step<8)say(['……この形の数字、何かで見たことあるような……。'])});
+  const h3=later(540000,()=>{if(S.step<8)say(['検索してみるといいかも！数字をそのまま、検索や地図アプリに入れてみてください。'])});
+  const h4=later(720000,()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97714, 138.38490</a>'])});
   S.step=7;S.at=S.lines.length;missN=0;save()}
  if(S.step<8){near.yajikita=0;const a=arriveAt('yajikita');
   onWord(/34[.．。,、 ]?9771|138[.．。,、 ]?3849|３４|１３８/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['その数字……！','もしかして、地図の場所を表してるのかも。','検索や地図アプリに、そのまま入れてみてください！'])},false);
   onWord(/座標|緯度|経度|地図|マップ|場所/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['場所なんですね！地図だと、どこでした？','着いたら教えてください！'])},false);
-  onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;
+  onWord(/弥次喜多|やじきた|弥次|喜多/,()=>{if(S.step>=8||!waiters.yajikita)return false;say(['弥次喜多……？そこに何かあるのかも。','行ってみましょう！'])},false);await a;phase();
   await say(['あっ、また……！','ここ、数字の場所……弥次さん喜多さんの像ですね。']);glitch();
   await say([...V19('ik6',['……やっと来たか。','お前は誰なんだ。何者なんだ。']),...(VID.ik6?[['1019','お前は誰なんだ。何者なんだ。']]:[])]);
+  glowIn('ここに入力して送信してね');
   const nm=await new Promise(r=>onWord(/[\s\S]+/,v=>{r(v)},true));S.pname=esc(String(nm).trim().slice(0,20));save();
   await say(V19('ik7',['……ふっ。笑っちまうな。','一九は、俺のことだ。','一九とは誰のことか、分かるか！']));
   if(VID.ik7)await say([['1019','一九とは誰のことか、分かるか！']]);
+  glowIn('一九とは誰のことか、答えてみよう',true);
   let ikDone=false;
   onWord(/一九|いっく|イック/,v=>{if(ikDone||/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/.test(v))return false;say([['1019','……一九、だけか。上の名前まで言ってみろ。']])},false);
-  const ik1=setTimeout(()=>{if(!ikDone)say(['弥次さん喜多さんの像……。すぐそばの説明板に、何か書いてないかな……？'])},60000);
-  const ik2=setTimeout(()=>{if(!ikDone)say(['この2人が出てくるお話……『東海道中膝栗毛』を書いた人って……？'])},150000);
-  const ik3=setTimeout(()=>{if(!ikDone)say([['1019','じっぺん……。ここまで言わせるな。']])},270000);
-  await new Promise(r=>onWord(/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/,r));ikDone=true;clearTimeout(ik1);clearTimeout(ik2);clearTimeout(ik3);
+  const ik1=later(60000,()=>{if(!ikDone)say(['弥次さん喜多さんの像……。すぐそばの説明板に、何か書いてないかな……？'])});
+  const ik2=later(150000,()=>{if(!ikDone)say(['この2人が出てくるお話……『東海道中膝栗毛』を書いた人って……？'])});
+  const ik3=later(270000,()=>{if(!ikDone)say([['1019','じっぺん……。ここまで言わせるな。']])});
+  await new Promise(r=>onWord(/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/,r));ikDone=true;glowOff(true);clearTimeout(ik1);clearTimeout(ik2);clearTimeout(ik3);
   await say(V19('ik8',['……流石だな。','俺は、松太郎が作った、十返舎一九AIなんだよ。','それにしても、すべて邪魔したのに、ここまで来るとはな。']));
   await say([['1019',`松太郎もしぶとかったが、「${S.pname||'お前'}」も、しぶといなぁ。現代人ってのは、すごいもんだ。`],'十返舎一九……！','弥次さん喜多さんを書いた人……！','1019って、「いち・きゅう」……一九のこと！？']);
   await say([...V19('a',['俺はなあ、俺だけ銅像になってないのが、納得いかないんだ。','腹立たしくて、灰になっちまいそうだ！','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで……','駿府生まれの、作者の俺が無いのが、おかしいだろ！！','松太郎に、俺の像を作れと言ったら……あいつ、鼻で笑いやがった。','「迷惑系は無理だろ」ってな！']),'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
