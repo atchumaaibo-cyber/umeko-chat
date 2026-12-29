@@ -96,7 +96,8 @@ $('#camBtn').onclick=async e=>{e.preventDefault();$('#cam').style.display='block
  const v=$('#cam video');
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});v.srcObject=s;await v.play().catch(()=>{});
   if(!v.videoWidth)await new Promise(r=>v.onloadedmetadata=r)}catch(err){$('#cam .msg').textContent='カメラを使えませんでした';return}
- if(!window.camWait)return;
+ const dbg=!!localStorage.getItem('umeko_dbg');if(!window.camWait&&!(S.step>=5)&&!dbg)return;
+ if(dbg)$('#cam .msg').textContent='（デバッグ）家康公像を探しています… '+v.videoWidth+'x'+v.videoHeight;
  try{stopMind();mind=await startMind(v)}catch(err){console.log('mind',err);$('#cam .msg').textContent='うまく読み取れません……'}
  // 見つからないとき：40秒でヒント、90秒で像なしでも浮かぶ（詰まらないように）
  clearTimeout(camT);clearTimeout(camT2);
