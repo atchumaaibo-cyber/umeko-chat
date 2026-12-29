@@ -167,10 +167,11 @@ async function story(){
  if(S.step<4){const a=arriveAt('kacchu');
   const early=await Promise.race([a.then(()=>0),ytP.then(()=>1)]);
   if(early){delete waiters.kacchu;near.kacchu=1}
-  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early)await say(['……それより、甲冑の説明板に何か手がかりありました？','気づいたこと、何でも教えてください！']);S.step=4;S.at=S.lines.length;missN=0;save()}
- if(S.step<5){await ytP;ytDone=true;
-  await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
- if(S.step<6){const a=arriveAt('ieyasu');let iyDone=false,iyHint=false;
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early)await say(['……それより、甲冑の所で何か手がかりありました？','気づいたこと、何でも教えてください！']);S.step=4;S.at=S.lines.length;missN=0;save()}
+ if(S.step<5){const via=await Promise.race([ytP.then(()=>'yt'),arriveAt('ieyasu').then(()=>'iy')]);ytDone=true;
+  if(via==='iy'){window._iyArrived=1;await say(['あっ、家康公の像の所ですね！','……実は兄、YouTubeに「銀美さんぽ」ってチャンネルを持ってて。','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','兄の動画、この家康公の像ばっかり映ってるんです……！'])}
+  else await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
+ if(S.step<6){const a=window._iyArrived?Promise.resolve():arriveAt('ieyasu');let iyDone=false,iyHint=false;
   a.then(()=>{iyDone=true});
   const iyGo=()=>{if(iyDone||iyHint)return false;iyHint=true;say(['……家康公の像！？','兄の動画、そこばっかり映ってる気がします……。','本丸の家康公の像のところ、行ってみてもらえますか？','着いたら教えてください！'])};
   onWord(/家康|いえやす|イエヤス|権現|大御所|鷹|たか|タカ|本丸|駿府城|天守|銅像|像|三体|動画|再生|同じ|角度|撮影|撮って|変|違う|ちがう|おかしい|変わ|気づ|気付|きづ|わかった|分かった|これ|ここ|場所|行く|いく|向か/,iyGo,false);
