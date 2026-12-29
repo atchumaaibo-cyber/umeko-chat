@@ -179,7 +179,7 @@ async function story(){
   const t2=setTimeout(()=>{if(!iyDone&&!iyHint)say(['兄の動画……もしかして、ぜんぶ同じ場所……？'])},360000);
   const t3=setTimeout(()=>{if(!iyDone){iyHint=true;say(['兄の動画、家康公の像ばっかりなんです。','本丸の家康公の像、行ってみませんか？'])}},540000);
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
-  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。']);
+  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。','……そういえば、兄のメッセージって、モニュメントとか銅像の所ばかりですよね。','銅像が、カギなのかも……！']);
   await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！']);
   const logged=()=>!!localStorage.getItem('umeko_admin');let fin=false;
   const adm=async()=>{if(S.adminShown)return;showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。さっきまでなかったのに。','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
@@ -194,7 +194,7 @@ async function story(){
    if(!S.adminShown){await adm();await say(['……あ、この数字、そこのパスワードかも！'])}else await say(['これ、さっきの管理者サイトのパスワードかも！'])}
   S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
-  await say(['兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
+  await say(['管理者サイトの文、いつでも見返せるように、ここに貼っておきますね！','<div class="memo">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b>34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で。<br><br>— 松太郎</div>','兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
   const h1=setTimeout(()=>{if(S.step<8)say(['数字が2つ……。どこかの場所を表してたりして？'])},120000);
   const h2=setTimeout(()=>{if(S.step<8)say(['地図アプリの検索に、そのまま入れてみたらどうでしょう？'])},240000);
   const h3=setTimeout(()=>{if(S.step<8)say(['これ、押すと地図が開くかも……！','<a href="https://www.google.com/maps/search/?api=1&query=34.97714,138.38490" target="_blank" rel="noopener">34.97714, 138.38490</a>'])},420000);
