@@ -11,10 +11,10 @@ export async function startYajiAR(container,{onFound}={}){
   const g=await new GLTFLoader().loadAsync('model/ikku.glb?v=3');
   const ikku=g.scene;
   // 目印（写真）の幅＝1。像の群れ約2.8m → 一九（台座込み1.8m）は 0.65
-  const H=0.52;const box=new THREE.Box3().setFromObject(ikku);const sz=box.getSize(new THREE.Vector3());
+  const H=0.6;const box=new THREE.Box3().setFromObject(ikku);const sz=box.getSize(new THREE.Vector3());
   ikku.scale.setScalar(H/sz.y);
-  ikku.position.set(0.6,-0.365,0.08);   // 写真の右端の外、地面の高さ
-  ikku.rotation.y=-0.35;                  // 少しだけ弥次喜多の方を向く
+  ikku.position.set(0.02,-0.33,0.1);   // 弥次と喜多の真ん中（ベンチの前）、地面の高さ
+  ikku.rotation.y=0;                      // 正面を向いて「俺が真ん中だ」
   ikku.visible=false;anchor.group.add(ikku);
   let shown=false;
   anchor.onTargetFound=()=>{ikku.visible=true;if(!shown){shown=true;ikku.scale.multiplyScalar(0.01);grow=0;onFound&&onFound()}};
