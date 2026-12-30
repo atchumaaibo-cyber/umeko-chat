@@ -39,14 +39,14 @@ let geoFix=0;function startGeo(){if(!navigator.geolocation)return;navigator.geol
 let geoWarned=false;function geoWarn(denied){if(geoWarned||geoFix||localStorage.getItem('umeko_dbg'))return;geoWarned=true;
  say(['あれ……？今いる場所が、こちらから分からないみたいです。','着いたら、下の「着いたよ！」スタンプで教えてください！'].concat(denied?['（iPhoneなら「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safari」を「使用中のみ」にすると、使えるようになります）']:[]))}
 const waiters={},onNear={};function arriveAt(k){return new Promise(r=>{if(here[k]){near[k]=1;r()}else waiters[k]=r})}
-function arrive(k){if(near[k])return;near[k]=1;if(waiters[k]){const r=waiters[k];delete waiters[k];r()}}
+function arrive(k){if(!waiters[k])return;if(near[k])return;near[k]=1;if(waiters[k]){const r=waiters[k];delete waiters[k];r()}}
 function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b=document.createElement('button');b.className='act';b.textContent=label;
  b.onclick=()=>{b.remove();arrive(k)};ch.appendChild(b)}},ms)}
 // --- 入力 ---
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));handle(v)};
 function handle(v){glowOff();
- if(/^[#＃]いち$/.test(v.trim())){navigator.geolocation.getCurrentPosition(p=>{const t=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);let n='';for(const k in PLACES)n+=` ／ ${PLACES[k].name}まで ${Math.round(dist({lat:p.coords.latitude,lng:p.coords.longitude},PLACES[k]))}m`;sys(`［版 ${window.APPV||'?'}］今の位置：${t}（誤差 約${Math.round(p.coords.accuracy)}m）${n}`)},e=>sys('位置が取れませんでした：'+e.message),{enableHighAccuracy:true,timeout:20000});return}
+ if(/^[#＃]いち$/.test(v.trim())){navigator.geolocation.getCurrentPosition(p=>{const t=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);let n='';for(const k in PLACES)n+=` ／ ${PLACES[k].name}まで ${Math.round(dist({lat:p.coords.latitude,lng:p.coords.longitude},PLACES[k]))}m`;sys(`［版 ${window.APPV||'?'}］場面 ${S.step}／待っている所 ${Object.keys(waiters).map(k=>PLACES[k]?PLACES[k].name+'（'+(PLACES[k].r+Math.min(Math.round(p.coords.accuracy),15))+'m以内）':k).join('・')||'なし'}／今の位置：${t}（誤差 約${Math.round(p.coords.accuracy)}m）${n}`)},e=>sys('位置が取れませんでした：'+e.message),{enableHighAccuracy:true,timeout:20000});return}
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
  setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)}
 const STAMPS=[['tsuita','着いたよ！'],['ok','OK！'],['hatena','？？？'],['matte','ちょっと待って'],['arigato','ありがとう'],['makasete','まかせて！']];
