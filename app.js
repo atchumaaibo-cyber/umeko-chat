@@ -343,7 +343,7 @@ if(/omake/.test(location.search)){(()=>{$('#start').style.display='none';const o
  o.innerHTML=`<h1>🎁 おまけAR</h1><p>このページをブックマークしておけば、いつでも遊べます。場所に行って、カメラを向けてください（音が出ます）。</p>
  <div class="oc"><h2>① 十返舎一九 生家跡伝承地</h2><p>柱と説明板を正面から。一九と、ユウマが話します。</p><a href="https://www.google.com/maps/search/?api=1&query=%E5%8D%81%E8%BF%94%E8%88%8E%E4%B8%80%E4%B9%9D%E7%94%9F%E5%AE%B6%E8%B7%A1%E4%BC%9D%E6%89%BF%E5%9C%B0" target="_blank" rel="noopener">地図</a><button data-k="s">カメラを向ける</button></div>
  <div class="oc"><h2>② 静岡駅前の竹千代君像</h2><p>竹千代君像を正面から。ピヨが話します。</p><button data-k="t">カメラを向ける</button></div>
- <div class="oc"><h2>③ 弥次さん喜多さんの像</h2><p>2人の像を正面から。真ん中に一九の像が建ちます（記念撮影もできます）。</p><button data-k="y">カメラを向ける</button></div>
+ <div class="oc"><h2>③ 弥次さん喜多さんの像</h2><p>2人の像を正面から。真ん中に一九の像が建ちます（記念撮影もできます）。<br><b>本編とはちがう、弥次さん喜多さんのお話をユウマがするよ！</b>（準備中）</p><button data-k="y">カメラを向ける</button></div>
  <p class="sm">静岡ユウマ謎クラブ</p>`;document.body.appendChild(o);
  o.querySelectorAll('button').forEach(b=>b.onclick=()=>{pon();({s:openSeikaAR,t:openTakeAR,y:()=>openYajiAR()})[b.dataset.k]()})})()}
 // --- 起動 ---
