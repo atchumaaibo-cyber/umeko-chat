@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>試作：生家跡AR</title>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
+<style>body{margin:0;font-family:sans-serif;background:#111;color:#fff}#v{position:fixed;inset:0}#v video{object-fit:cover}#ui{position:fixed;left:0;right:0;bottom:0;padding:12px;text-align:center;z-index:9}button{font-size:17px;padding:12px 18px;margin:4px;border-radius:24px;border:0}#sub{position:fixed;left:10px;right:10px;top:14px;background:rgba(255,255,255,.92);color:#222;border-radius:12px;padding:10px;display:none;z-index:9;font-weight:bold}#msg{font-size:14px;margin:6px}</style></head><body>
+<div id="v"></div><p id="sub"></p>
+<div id="ui"><p id="msg">試作ページ（本編には入っていません）。生家跡の柱、または印刷した写真を映してください。</p><button id="a">生きてる感あり（試作）</button><button id="b">今の版</button></div>
+<script>window.SEIKA=window.SEIKA||{imgs:['img/seika_close.png?1','img/seika_open.png?1'],seq:[{who:'ikku',audio:'audio/s01.mp3?2',text:'おっ、ここを見つけたか！おまけだ、ちょいと話してやろう。'},{who:'ikku',audio:'audio/s02.mp3?2',text:'ここが、俺の生まれた家の跡……と言い伝えられてる場所だ。'},{who:'ikku',audio:'audio/s03.mp3?1',text:'……細けえ説明は苦手でな。ユウマ、ヘルプ！'},{who:'yuma',audio:'audio/y01.mp3?1',text:'ワン！呼ばれて飛び出て、ユウマです！'},{who:'yuma',audio:'audio/y02.mp3?1',text:'一九さんは、駿府の町奉行所に勤める、同心の家に生まれました。'},{who:'yuma',audio:'audio/y03.mp3?1',text:'若いころは江戸や大坂で働いて、やがて江戸で物書きになりました。'},{who:'yuma',audio:'audio/y04.mp3?1',text:'そして書いたのが『東海道中膝栗毛』です！弥次さん喜多さんの旅のお話で、大人気になりました。'},{who:'yuma',audio:'audio/y05.mp3?1',text:'続きは二十年も書かれたそうです。すごいです、ワン！'},{who:'ikku',audio:'audio/s04.mp3?2',text:'……で、生まれた場所にあるのは、この柱一本だ。'},{who:'ikku',audio:'audio/s05.mp3?2',text:'ま、柱でも、ないよりマシか！帰りに駿府の町、楽しんでいけよ！'}]};</script>
+<script type="module">
+const sub=document.getElementById('sub'),msg=document.getElementById('msg');
+async function go(alive){document.getElementById('ui').querySelectorAll('button').forEach(b=>b.remove());msg.textContent='読み込み中…';
+ const au=new Audio(SEIKA.seq[0].audio);au.playsInline=true;au.muted=true;au.play().then(()=>{au.pause();au.currentTime=0;au.muted=false}).catch(()=>{au.muted=false});let actx=null;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ const mod=await import(alive?'./seika_ar_alive.js?v=3':'./seika_ar.js?v=5');const f=alive?mod.startSeikaARAlive:mod.startSeikaAR;
+ await f(document.getElementById('v'),{...SEIKA,audio:au,actx,onFound:()=>{msg.textContent=alive?'（試作）':'（今の版）'},onLine:(t,w)=>{sub.style.display='block';sub.textContent=(w==='yuma'?'ユウマ：':'一九：')+t}});
+ if(msg.textContent==='読み込み中…')msg.textContent='柱（または印刷した写真）を映してください'}
+document.getElementById('a').onclick=()=>go(true);document.getElementById('b').onclick=()=>go(false);
+window._go=go;
+</script></body></html>
