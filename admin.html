@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>管理者サイト</title>
 <style>body{font-family:monospace;background:#0d1117;color:#c9d1d9;padding:24px;max-width:520px;margin:auto}input,button{font:inherit;padding:8px;font-size:16px}#note{display:none;background:#fff;color:#222;padding:20px;font-family:serif;line-height:2;margin-top:20px}</style></head><body>
-<h2>管理者ログイン「家康」</h2><form id="f"><input id="p" placeholder="パスワード（数字3桁）" inputmode="numeric"> <button>ログイン</button></form><p id="e" style="color:#e63946"></p>
+<h2>管理者ログイン「家康」</h2><form id="f"><input id="p" placeholder="パスワード（数字3桁）" inputmode="numeric"> <button>ログイン</button></form><p id="e" style="color:#e63946"></p><p id="bk"><a href="index.html?back" style="color:#8ab4f8">← チャットに戻る</a></p>
 <div id="note">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b style="font-size:1.3em;letter-spacing:.05em">34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で。<br><br>— 松太郎<br><br><a href="index.html?back">チャットに戻る</a></div>
 <script src="config.js"></script><script>
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('p').value.trim();
 const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-if(h===ADMIN_HASH){localStorage.setItem('umeko_admin','1');document.getElementById('f').style.display='none';document.getElementById('note').style.display='block';document.getElementById('e').textContent=''}
+if(h===ADMIN_HASH){localStorage.setItem('umeko_admin','1');document.getElementById('f').style.display='none';document.getElementById('bk').style.display='none';document.getElementById('note').style.display='block';document.getElementById('e').textContent=''}
 else document.getElementById('e').textContent='パスワードが違います'};
 </script></body></html>

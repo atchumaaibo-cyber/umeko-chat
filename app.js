@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),log=$('#log'),ch=$('#ch');
-const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];if(S.step===5&&S.adminShown&&localStorage.getItem('umeko_admin')){S.step=6;S.at=S.lines.length}S.lines=S.lines.slice(0,S.at||0);
+const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];if(S.step===5&&S.adminShown&&localStorage.getItem('umeko_admin')){S.step=6;S.at=S.lines.length}else if(S.step===5&&S.adminShown){window._iyRes=1;S.at=S.lines.length}S.lines=S.lines.slice(0,S.at||0);
 let FAST=0,PH=0,_ls=S.step;const save=()=>{if(S.step!==_ls){_ls=S.step;PH++}localStorage.setItem('umeko',JSON.stringify(S))};
 // 場面が変わったら出さないヒント（場面＝PH。ステップが進むか、phase() で上がる）
 const HQ=[];{const _ct=window.clearTimeout.bind(window);window.clearTimeout=x=>{if(x&&x.fn){x.used=1}else _ct(x)}}function later(ms,fn){const p=PH;if(S.mode==='hard'){const e={p,ms,fn};HQ.push(e);return e}return setTimeout(()=>{if(PH===p)fn()},ms)}
@@ -196,7 +196,7 @@ async function story(){
  if(S.step<5){const via=await Promise.race([ytP.then(()=>'yt'),arriveAt('ieyasu').then(()=>'iy')]);ytDone=true;
   if(via==='iy'){window._iyArrived=1;await say(['あっ、家康公の像の所ですね！','……実は兄、YouTubeに「銀美さんぽ」ってチャンネルを持ってて。','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','兄の動画に、この家康公の像が映ってるんです……！'])}
   else await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
- if(S.step<6){const a=window._iyArrived?Promise.resolve():arriveAt('ieyasu');let iyDone=false,iyHint=false;
+ if(S.step<6){const a=(window._iyArrived||window._iyRes)?Promise.resolve():arriveAt('ieyasu');let iyDone=false,iyHint=false;
   a.then(()=>{iyDone=true});
   const iyGo=()=>{if(iyDone||iyHint)return false;iyHint=true;say(['……家康公の像！？','兄の動画にも、家康公の像が映ってました……！','本丸の家康公の像のところ、行ってみてもらえますか？','着いたら教えてください！'])};
   onWord(/家康|いえやす|イエヤス|権現|大御所|鷹|たか|タカ|本丸|駿府城|天守|銅像|像|三体|動画|再生|同じ|角度|撮影|撮って|変|違う|ちがう|おかしい|変わ|気づ|気付|きづ|わかった|分かった|これ|ここ|場所|行く|いく|向か/,iyGo,false);
@@ -208,9 +208,9 @@ async function story(){
   const t2=later(360000,()=>{if(!iyDone&&!iyHint)say(['1本は安倍川……もう1本は、家康公の像の前で、兄が何かつぶやいてますよね……？'])});
   const t3=later(540000,()=>{if(!iyDone){iyHint=true;say(['兄、家康公の像の前で何をしてたんだろう……。','本丸の家康公の像、行ってみませんか？'])}});
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
-  await say([['1019','三体もあるんだぞ、三体も。']]);showAdmin();
+  if(!window._iyRes){await say([['1019','三体もあるんだぞ、三体も。']]);showAdmin();
   await say(['なんで……ブロックしたのに。','……家康公の像の前、ですよね。','……そういえば、兄のメッセージって、モニュメントとか銅像の所ばかりですよね。','銅像が、カギなのかも……！']);
-  await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！']);
+  await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！'])}else showAdmin();
   const logged=()=>!!localStorage.getItem('umeko_admin');let fin=false;
   const adm=async()=>{if(S.admSaid)return;S.admSaid=1;save();showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。いつの間に……？','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
   onWord(/153|１５３|百五十三/,()=>{if(fin)return false;say(['153……！何かの番号かも。']).then(()=>{if(!S.adminShown)adm();else say(['さっきの管理者サイト、それで入れたりして……？'])})},false);
