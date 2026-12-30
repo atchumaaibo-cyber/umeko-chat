@@ -367,7 +367,9 @@ if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" 
  $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}}}
 $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}};
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b));S.mode=b.dataset.m});
-$('#hintBtn').onclick=e=>{e.preventDefault();hintNow()};setInterval(()=>{$('#hintBtn').style.display=S.mode==='hard'&&S.step>=1&&S.step<9&&!$('#start')?'':'none'},1000);
+$('#hintBtn').onclick=e=>{e.preventDefault();hintNow()};
+try{if(localStorage.getItem('umeko_big'))document.body.classList.add('big')}catch(e){}
+$('#bigBtn').onclick=e=>{e.preventDefault();const on=document.body.classList.toggle('big');$('#bigBtn').textContent=on?'文字 小':'文字 大';try{on?localStorage.setItem('umeko_big','1'):localStorage.removeItem('umeko_big')}catch(e){};log.scrollTop=1e9};if(document.body.classList.contains('big'))$('#bigBtn').textContent='文字 小';setInterval(()=>{$('#hintBtn').style.display=S.mode==='hard'&&S.step>=1&&S.step<9&&!$('#start')?'':'none'},1000);
 // オープニング：派手な演出で「送信」してから始まる
 function opening(go){const o=document.createElement('div');o.id='op';o.innerHTML='<div class="ln">静岡の街の、どこかで——</div><div class="ln">助けを求める声が、届いています。</div><div class="ln">準備ができたら、送信。</div><div class="mk"><span>困ってるらしいですね。力になりますよ</span><button>送信</button></div><canvas></canvas>';document.body.appendChild(o);
  [...o.querySelectorAll('.ln,.mk')].forEach((e,i)=>setTimeout(()=>e.classList.add('in'),400+i*1100));

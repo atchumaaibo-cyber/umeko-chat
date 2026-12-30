@@ -160,3 +160,8 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 .m.rise .b img{animation:rise 2.4s ease-out both}
 @keyframes rise{0%{opacity:0;filter:blur(10px) brightness(2);transform:scale(.85)}60%{opacity:1;filter:blur(0) brightness(1.4) drop-shadow(0 0 18px #3a86c8)}100%{opacity:1;filter:none;transform:none}}
 #yar .msg{background:rgba(0,0,0,.45);padding:6px 12px;box-sizing:border-box;font-size:15px;line-height:1.5}
+body.big .m .b{font-size:19px;line-height:1.65}
+body.big .sys{font-size:15px}
+body.big .who{font-size:13px}
+body.big #in{font-size:18px}
+body.big #th .tl,body.big #th .ln{font-size:18px}
