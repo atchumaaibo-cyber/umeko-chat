@@ -35,7 +35,7 @@ function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{co
 const near={},here={};function dist(a,b){const R=6371e3,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
  const x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 let geoFix=0;function startGeo(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{geoFix=Date.now();const me={lat:p.coords.latitude,lng:p.coords.longitude};
- for(const k in PLACES){const dd=dist(me,PLACES[k]);if(PLACES[k].pre&&dd<PLACES[k].pre&&onNear[k]){const f=onNear[k];delete onNear[k];f()}const inn=dd<PLACES[k].r+Math.min(p.coords.accuracy,30);here[k]=inn;if(inn)arrive(k)}},e=>geoWarn(e&&e.code===1),{enableHighAccuracy:true,maximumAge:5000});setTimeout(()=>{if(!geoFix)geoWarn(false)},60000)}
+ for(const k in PLACES){const dd=dist(me,PLACES[k]);if(PLACES[k].pre&&dd<PLACES[k].pre&&onNear[k]){const f=onNear[k];delete onNear[k];f()}const inn=dd<PLACES[k].r+Math.min(p.coords.accuracy,15);here[k]=inn;if(inn)arrive(k)}},e=>geoWarn(e&&e.code===1),{enableHighAccuracy:true,maximumAge:5000});setTimeout(()=>{if(!geoFix)geoWarn(false)},60000)}
 let geoWarned=false;function geoWarn(denied){if(geoWarned||geoFix||localStorage.getItem('umeko_dbg'))return;geoWarned=true;
  say(['あれ……？今いる場所が、こちらから分からないみたいです。','着いたら、下の「着いたよ！」スタンプで教えてください！'].concat(denied?['（iPhoneなら「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safari」を「使用中のみ」にすると、使えるようになります）']:[]))}
 const waiters={},onNear={};function arriveAt(k){return new Promise(r=>{if(here[k]){near[k]=1;r()}else waiters[k]=r})}
