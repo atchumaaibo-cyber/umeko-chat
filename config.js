@@ -1,10 +1,10 @@
-window.APPV='12/30 13:16';
+window.APPV='12/30 13:20';
 // 場所（緯度・経度は仮。現地で測って直す）と反応する距離（m）
 window.PLACES={
   tatsumi:{lat:34.977042,lng:138.384942,r:22,name:'巽櫓（写真の場所）'},
   yajikita:{lat:34.977143,lng:138.384897,r:35,pre:150,name:'弥次喜多像（座標の場所）'},
   kacchu:{lat:34.975580,lng:138.384856,r:20,name:'城代橋の甲冑'},
-  ieyasu:{lat:34.98025,lng:138.38140,r:50,name:'本丸の家康公像'}
+  ieyasu:{lat:34.979464,lng:138.382787,r:22,name:'本丸の家康公像'}
 };
 // 管理者サイトのパスワード（数字3桁）のSHA-256。答えはリポジトリに書かない
 window.ADMIN_HASH='620c9c332101a5bae955c66ae72268fbcd3972766179522c8deede6a249addb7';
