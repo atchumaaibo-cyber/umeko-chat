@@ -4,9 +4,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {VRMLoaderPlugin,VRMUtils} from './lib/vrm/three-vrm.module.min.js';
 import {MindARThree} from './lib/mindar/mindar-image-three.prod.js';
-const IMW=340,IMH=565;   // 読み取り写真の大きさ（仮の写真）
+const IMW=332,IMH=900;   // 読み取り写真の大きさ（2026-12-30 現地で撮った正面）
 export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,onEnd}={}){
-  const mind=new MindARThree({container,imageTargetSrc:'ar/takechiyo.mind?v=1',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001,missTolerance:30});
+  const mind=new MindARThree({container,imageTargetSrc:'ar/takechiyo.mind?v=2',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001,missTolerance:30});
   const {renderer,scene,camera}=mind;
   scene.add(new THREE.HemisphereLight(0xffffff,0x888888,2.2));const dl=new THREE.DirectionalLight(0xffffff,1.8);dl.position.set(.5,1,2);scene.add(dl);
   const anchor=mind.addAnchor(0);
@@ -14,8 +14,8 @@ export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,
   const g=await ld.loadAsync('model/piyo.vrm?v=1');const vrm=g.userData.vrm;VRMUtils.rotateVRM0(vrm);
   const pv=vrm.scene;pv.traverse(o=>{o.frustumCulled=false});
   // 身長160cm。像（台座込み）の写真の高さ≒1.6m とみて、写真の高さの約0.75倍
-  const Hh=IMH/IMW*0.6,s=Hh/1.6;pv.scale.setScalar(s);
-  const by=(IMH/2-IMH*0.93)/IMW;pv.position.set(0.5,by,0.15);pv.rotation.y=-0.4;pv.visible=false;anchor.group.add(pv);
+  const Hh=1.25,s=Hh/1.6;pv.scale.setScalar(s);
+  const by=(IMH/2-IMH*0.73)/IMW;pv.position.set(0.62,by,0.15);pv.rotation.y=-0.4;pv.visible=false;anchor.group.add(pv);
   const H=vrm.humanoid,bone=n=>H.getNormalizedBoneNode(n),E=vrm.expressionManager;
   // 腕を下ろす（Tポーズ解除）
   const la=bone('leftUpperArm'),ra=bone('rightUpperArm');if(la)la.rotation.z=-1.2;if(ra)ra.rotation.z=1.2;
