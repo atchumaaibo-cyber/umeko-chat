@@ -17,7 +17,7 @@ let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudi
  if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
 function add(who,html,{img,video,store=true,cls}={}){window._lastProg=Date.now();if(TH.on&&store&&!video)thLine(who,img?'（写真）':html);const d=document.createElement('div');
  d.className='m '+(who==='me'?'me':who==='1019'?'x':'');
- const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
+ const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>','ユウマ':'<span style="background:#f2a541;color:#fff">ユ</span>'};
  let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:250px;border-radius:10px"></video>`:html;
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
  if(cls)d.classList.add(cls);log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
@@ -29,7 +29,7 @@ function spark(el){const r=el.getBoundingClientRect(),cv=document.createElement(
  (function f(){x.clearRect(0,0,W,H);let n=0;for(const p of ps){if(p.l<=0)continue;n++;p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l--;x.fillStyle=`hsla(${p.h},95%,62%,${p.l/60})`;x.beginPath();x.arc(p.x,p.y,1.6,0,6.283);x.fill()}if(n)requestAnimationFrame(f);else cv.remove()})()}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
 const waitRs=new Set();const wait=ms=>new Promise(r=>{const f=()=>{waitRs.delete(f);clearTimeout(t);r()};const t=setTimeout(f,ms);waitRs.add(f)});
-function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
+function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>','ユウマ':'<span style="background:#f2a541;color:#fff">ユ</span>'};
  const d=document.createElement('div');d.className='m typing'+(who==='1019'?' x':'');d.innerHTML=`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b"><i></i><i></i><i></i></div></div>`;
  log.appendChild(d);log.scrollTop=1e9;return d}
 let lastWho='',sayQ=Promise.resolve(),lastSay=0;let sayN=0;function say(lines){sayN++;const p=sayQ.then(()=>_say(lines)).finally(()=>sayN--);sayQ=p.catch(()=>{});return p}
@@ -126,6 +126,15 @@ $('#cam .close').onclick=()=>{clearTimeout(camT);clearTimeout(camT2);stopMind();
 window.camFound=()=>camOK(); // ARが目印を見つけたら呼ぶ
 function showAdmin(){const a=$('#adminLink');a.style.display='';a.classList.add('new');if(!S.adminShown){S.adminShown=1;save()}}
 // --- 花火 ---
+// ユウマ・一九の声つきセリフ（WebAudioで鳴らす：iPhoneでも一度音を出した後なら鳴る）
+const YV={main:[['1019','v01','よし、ユウマ、ヘルプ！弥次と喜多のこと、説明してやってくれ。'],['ユウマ','v02','呼ばれて飛び出て、ユウマです！弥次さん喜多さんのこと、説明しますね。'],['ユウマ','v03','弥次さんは弥次郎兵衛、喜多さんは喜多八。江戸に住む、のんきな二人組です。'],['ユウマ','v04','二人がお伊勢参りに向かう、東海道の旅のお話が『東海道中膝栗毛』です。'],['ユウマ','v05','行く先々で失敗したり、だまされたり、ダジャレを言ったり。読んだ人は大笑いしました。'],['ユウマ','v06','静岡のあたりでは、安倍川もちや、丸子のとろろ汁も出てきます。'],['ユウマ','v07','作者の一九さんにも、面白い言い伝えがあります。'],['ユウマ','v08','亡くなる前に着物へ花火を仕込んでおいて、お葬式でドーンと打ち上げた……というお話です。'],['ユウマ','v09','最後まで、みんなを笑わせたかったんですね。'],['1019','v10','へへっ、そういうこった！']],
+ omake:[['1019','o01','おっ、また来たか！ユウマ、今度はさっきとは違う話をしてやれ！'],['ユウマ','o02','はい！今度は、さっきとは違う弥次さん喜多さんのお話をしますね。'],['ユウマ','o03','『膝栗毛』って、不思議な名前ですよね。'],['ユウマ','o04','栗毛の馬の代わりに、自分の膝で歩いていく。つまり「歩いて旅する」という意味なんです。'],['ユウマ','o05','一九さんの名前にも、ひみつがあります。'],['ユウマ','o06','「十返舎」はお香の「十返しの香」から、「一九」は子どものころの名前「市九」から付けたと言われています。'],['ユウマ','o07','弥次さん喜多さんは、旅のとちゅうで、狂歌という面白い短い歌もたくさん詠んでいます。'],['ユウマ','o08','江戸の人たちは、本を片手に、二人と同じ道を旅したそうです。'],['ユウマ','o09','今日のみなさんも、駿府の町を歩いた、現代の弥次さん喜多さんですね！'],['1019','o10','へへっ、うまいこと言うじゃねえか！']]};
+const YVV=window.YVV||'1';
+async function playVoice(id){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')await AC.resume();
+ const r=await fetch(`audio/yaji/${id}.mp3?${YVV}`);if(!r.ok)throw 0;const buf=await AC.decodeAudioData(await r.arrayBuffer());
+ return await new Promise(res=>{const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);let ok=0;const f=()=>{if(ok)return;ok=1;waitRs.delete(f);res(true)};waitRs.add(f);s.onended=()=>setTimeout(f,250);s.start()})}catch(e){return false}}
+async function voiceTalk(list,show){for(const [who,id,text] of list){show(who,text);const ok=await playVoice(id);if(!ok)await wait(900+text.length*110)}}
+async function sayVoice(list){await sayQ;await voiceTalk(list,(who,text)=>{lastWho=who;add(who,text)})}
 // 1019 が止まる音（ピピピ…ブーン）
 function powerDown(){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
  [0,.18,.36].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(.12,t+d);g.gain.setValueAtTime(0,t+d+.09);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.1)});
@@ -212,10 +221,15 @@ async function story(){
   if(early){delete waiters.kacchu;near.kacchu=1}
   await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early){await say(['……それより、この甲冑にも、何かありますよ！ぜったい！','気づいたこと、何でも教えてください！']);later(180000,()=>{if(!ytDone&&S.step===4)say(['近くに説明板とか、何かありませんか？'])})}S.step=4;S.at=S.lines.length;missN=0;save()}
  if(S.step<5){const via=await Promise.race([ytP.then(()=>'yt'),arriveAt('ieyasu').then(()=>'iy')]);ytDone=true;
-  if(via==='iy'){window._iyArrived=1;await say(['あっ、家康公の像の所ですね！','……実は兄、YouTubeに「銀美さんぽ」ってチャンネルを持ってて。','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','兄の動画に、この家康公の像が映ってるんです……！'])}
-  else await say(['YouTube……！「銀美さんぽ」で探してみます。','……ありました！兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo" target="_blank" rel="noopener">youtube.com/@ginmi-sanpo</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！']);S.step=5;S.at=S.lines.length;missN=0;save()}
+  if(via==='iy'){window._iyArrived=1;await say(['あっ、家康公の像の所ですね！','……そういえば兄、YouTubeのチャンネルを開設したって言ってたっけ……。','何か関係あるのかな……？'])}
+  else await say(['YouTubeですか……！','確か兄、チャンネルを開設したって言ってたっけ……。','検索したら、何か出てくるかも……！','見つけたら教えてください！']);S.step=5;S.at=S.lines.length;missN=0;save();
+  // 自分で検索してもらう。見つからないときだけ少しずつヒント
+  const YTURL='https://www.youtube.com/@ginmi-sanpo/shorts';
+  later(180000,()=>{if(S.step===5&&!window._iyHere)say(['甲冑の説明板に、何か名前が書いてあったような……？それで検索してみたら……？'])});
+  later(360000,()=>{if(S.step===5&&!window._iyHere)say(['「銀美さんぽ」で検索してみました？'])});
+  later(540000,()=>{if(S.step===5&&!window._iyHere)say(['あっ、ありました！兄のチャンネルです！',`<a href="${YTURL}" target="_blank" rel="noopener">銀美さんぽ（YouTube）</a>`,'……このYouTube、何か違和感あるんですよね。'])})}
  if(S.step<6){const a=(window._iyArrived||window._iyRes)?Promise.resolve():arriveAt('ieyasu');let iyDone=false,iyHint=false;
-  a.then(()=>{iyDone=true});
+  a.then(()=>{iyDone=true;window._iyHere=1});
   const iyGo=()=>{if(iyDone||iyHint)return false;iyHint=true;say(['……家康公の像！？','兄の動画にも、家康公の像が映ってました……！','本丸の家康公の像のところ、行ってみてもらえますか？','着いたら教えてください！'])};
   onWord(/家康|いえやす|イエヤス|権現|大御所|鷹|たか|タカ|本丸|駿府城|天守|銅像|像|三体|動画|再生|同じ|角度|撮影|撮って|変|違う|ちがう|おかしい|変わ|気づ|気付|きづ|わかった|分かった|これ|ここ|場所|行く|いく|向か/,iyGo,false);
   // 家康公の動画（足元→像→台座、「管理者用か～」）を見た人の言葉
@@ -280,8 +294,9 @@ async function story(){
   await say(['あっ……兄から、動画が届きました！',...(VID.b?[['松太郎','',{video:VID.b}]]:[['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。'],['松太郎','自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。']]),['松太郎','一九の悲しみを和らげてあげてください。'],['松太郎','あなたなら、一九の銅像を建てることができるはず。弥次さん喜多さんの隣に、銅像を建ててあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
   await new Promise(r=>b.onclick=()=>{b.remove();thOff();openYajiAR().then(r)});sys('一九の銅像が建ちました');
-  thOn();await say(V19('ik4',['ありがとうなぁ……！','これが、俺の像か。','しかも、弥次と喜多の真ん中だ。一番目立つのは、俺だぞ！','駿府に生まれて、江戸で書いて……故郷に、俺の居場所なんか、ねえと思ってた。','最後にひとつ、派手にいかせてもらうぜ。','此世をば　どりやお暇に　線香の　煙とともに　灰左様なら']));thOff();await fireworks(26000);await wait(800);FAST=1;
-  await say(['えっ……今の、花火……！？','……一九さんのこと、調べてみました。','十返舎一九は、駿府……今の静岡の生まれ。江戸に出て『東海道中膝栗毛』を書いて、弥次さん喜多さんを日本中で有名にした人なんです。','なのに、ふるさとの静岡には、弥次さん喜多さんの像はあっても、一九さんの像は……なかったんですね。','それと、さっきの辞世の句。','「此世をば どりやお暇に 線香の 煙とともに 灰左様なら」','この世にお別れして、お線香の煙と一緒に「はい、さようなら」。「灰（はい）」と「はい」をかけた、最後までダジャレの句なんです。','それに、こんな言い伝えもあるそうです。','一九さんは亡くなる前、着物の中にこっそり花火を仕込んでおいて……火葬のときに、それがドーンと打ち上がって、お葬式に来た人たちがびっくり！','元祖・迷惑系、なんて言われることもあるみたいです。','……さっきの花火も、きっとそういうことですよね。','現代でも、みんなに迷惑かけて……一九さんらしいですね。']);
+  thOn();await say(V19('ik4',['ありがとうなぁ……！','これが、俺の像か。','しかも、弥次と喜多の真ん中だ。一番目立つのは、俺だぞ！','駿府に生まれて、江戸で書いて……故郷に、俺の居場所なんか、ねえと思ってた。','最後にひとつ、派手にいかせてもらうぜ。','此世をば　どりやお暇に　線香の　煙とともに　灰左様なら']));thOff();await fireworks(26000);await wait(800);
+  await say(['えっ……今の、花火……！？']);await sayVoice(YV.main);FAST=1;
+  await say(['十返舎一九は、駿府……今の静岡の生まれ。','なのに、ふるさとの静岡には、弥次さん喜多さんの像はあっても、一九さんの像は……なかったんですね。','それと、さっきの辞世の句。','「此世をば どりやお暇に 線香の 煙とともに 灰左様なら」','この世にお別れして、お線香の煙と一緒に「はい、さようなら」。「灰（はい）」と「はい」をかけた、最後までダジャレの句なんです。','お葬式の花火で、元祖・迷惑系、なんて言われることもあるみたいです。','……さっきの花火も、きっとそういうことですよね。','現代でも、みんなに迷惑かけて……一九さんらしいですね。']);
   await wait(1500);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
   FAST=0;sys('クリア！');S.step=9;S.at=S.lines.length;missN=0;save();
   {const b=document.createElement('button');b.className='act';b.textContent='▶ エンディングへ';ch.appendChild(b);await new Promise(r=>b.onclick=()=>{b.remove();r()})}
@@ -326,7 +341,7 @@ function openTakeAR(){if($('#sar').style.display==='block')return;const y=$('#sa
 function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar .v');y.style.display='block';$('#yar .msg').textContent='弥次さん喜多さんの像を、正面から映してください';
  let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';$('#yar .snap').style.display='none';$('#yar .floor').style.display='';$('#yar .shot').style.display='none';const c=$('#yar .close');c.textContent='閉じる';c.classList.remove('next');res()};
  $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
- try{const m=await import('./yaji_ar.js?v=6');ar=await m.startYajiAR(v,{onTap:ikTap,onFound:()=>{if(window._ikFound)return;window._ikFound=1;$('#yar .msg').textContent='……一九が、弥次さん喜多さんの真ん中に！';setTimeout(()=>{$('#yar .msg').textContent='一九の銅像が、建ちました！ 一九をタップしてみてください';ikSay('どうだ！ 真ん中が一番似合うだろ！');$('#yar .snap').style.display='block';$('#yar .floor').style.display='none';const c=$('#yar .close');c.textContent='次へ ▶';c.classList.add('next')},5000)}});
+ try{const m=await import('./yaji_ar.js?v=6');ar=await m.startYajiAR(v,{onTap:ikTap,onFound:()=>{if(window._ikFound)return;window._ikFound=1;$('#yar .msg').textContent='……一九が、弥次さん喜多さんの真ん中に！';setTimeout(()=>{$('#yar .msg').textContent='一九の銅像が、建ちました！ 一九をタップしてみてください';ikSay('どうだ！ 真ん中が一番似合うだろ！');$('#yar .snap').style.display='block';$('#yar .floor').style.display='none';const c=$('#yar .close');c.textContent='次へ ▶';c.classList.add('next');if(/omake/.test(location.search)&&!window._yajiTalk){window._yajiTalk=1;setTimeout(()=>voiceTalk(YV.omake,(w,t)=>{$('#yar .msg').textContent=(w==='ユウマ'?'ユウマ：':'一九：')+t}).then(()=>{$('#yar .msg').textContent='一九をタップしたり、記念撮影したりしてみてください';window._yajiTalk=0}),2500)}},5000)}});
  $('#yar .snap').onclick=()=>{if(!ar||!ar.snap)return;try{const u=ar.snap();const z=$('#yar .shot');z.querySelector('img').src=u;z.querySelector('a').href=u;z.style.display='flex';ikSay('おう、いい男に撮れたろ？')}catch(e){console.log('snap',e)}};
  $('#yar .shot .x').onclick=()=>{$('#yar .shot').style.display='none'}}
  catch(e){console.log('yajiAR',e);$('#yar .msg').textContent='カメラのARが使えないみたいです。下のボタンで床に建ててください'}})}
@@ -343,7 +358,7 @@ if(/omake/.test(location.search)){(()=>{$('#start').style.display='none';const o
  o.innerHTML=`<h1>🎁 おまけAR</h1><p>このページをブックマークしておけば、いつでも遊べます。場所に行って、カメラを向けてください（音が出ます）。</p>
  <div class="oc"><h2>① 十返舎一九 生家跡伝承地</h2><p>柱と説明板を正面から。一九と、ユウマが話します。</p><a href="https://www.google.com/maps/search/?api=1&query=%E5%8D%81%E8%BF%94%E8%88%8E%E4%B8%80%E4%B9%9D%E7%94%9F%E5%AE%B6%E8%B7%A1%E4%BC%9D%E6%89%BF%E5%9C%B0" target="_blank" rel="noopener">地図</a><button data-k="s">カメラを向ける</button></div>
  <div class="oc"><h2>② 静岡駅前の竹千代君像</h2><p>竹千代君像を正面から。ピヨが話します。</p><button data-k="t">カメラを向ける</button></div>
- <div class="oc"><h2>③ 弥次さん喜多さんの像</h2><p>2人の像を正面から。真ん中に一九の像が建ちます（記念撮影もできます）。<br><b>本編とはちがう、弥次さん喜多さんのお話をユウマがするよ！</b>（準備中）</p><button data-k="y">カメラを向ける</button></div>
+ <div class="oc"><h2>③ 弥次さん喜多さんの像</h2><p>2人の像を正面から。真ん中に一九の像が建ちます（記念撮影もできます）。<br><b>本編とはちがう、弥次さん喜多さんのお話をユウマがするよ！</b></p><button data-k="y">カメラを向ける</button></div>
  <p class="sm">静岡ユウマ謎クラブ</p>`;document.body.appendChild(o);
  o.querySelectorAll('button').forEach(b=>b.onclick=()=>{pon();({s:openSeikaAR,t:openTakeAR,y:()=>openYajiAR()})[b.dataset.k]()})})()}
 // --- 起動 ---

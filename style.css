@@ -159,3 +159,4 @@ body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#e9edf2;co
 #omkp{position:fixed;inset:0;z-index:20;background:#fdf7ee;overflow:auto;padding:18px;font-family:sans-serif}#omkp h1{font-size:22px}#omkp .oc{background:#fff;border-radius:14px;padding:12px 14px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}#omkp .oc h2{font-size:16px;margin:0 0 6px}#omkp .oc p{font-size:13px;color:#555}#omkp button{background:#e63946;color:#fff;border:0;border-radius:20px;padding:10px 18px;font-size:15px;font-weight:700;margin-left:8px}#omkp .sm{font-size:12px;color:#888;text-align:center}
 .m.rise .b img{animation:rise 2.4s ease-out both}
 @keyframes rise{0%{opacity:0;filter:blur(10px) brightness(2);transform:scale(.85)}60%{opacity:1;filter:blur(0) brightness(1.4) drop-shadow(0 0 18px #3a86c8)}100%{opacity:1;filter:none;transform:none}}
+#yar .msg{background:rgba(0,0,0,.45);padding:6px 12px;box-sizing:border-box;font-size:15px;line-height:1.5}
