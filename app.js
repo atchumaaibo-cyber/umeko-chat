@@ -7,12 +7,12 @@ function hintNow(){const c=HQ.filter(e=>e.p===PH&&!e.used).sort((a,b)=>a.ms-b.ms
 let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
  o.frequency.value=kind==='x'?180:880;o.type=kind==='x'?'sawtooth':'sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(kind==='x'?.6:.25));o.start();o.stop(AC.currentTime+.6)}catch(e){}
  if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
-function add(who,html,{img,video,store=true}={}){window._lastProg=Date.now();if(TH.on&&store&&!video)thLine(who,img?'（写真）':html);const d=document.createElement('div');
+function add(who,html,{img,video,store=true,cls}={}){window._lastProg=Date.now();if(TH.on&&store&&!video)thLine(who,img?'（写真）':html);const d=document.createElement('div');
  d.className='m '+(who==='me'?'me':who==='1019'?'x':'');
  const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>'};
  let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:250px;border-radius:10px"></video>`:html;
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
- log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
+ if(cls)d.classList.add(cls);log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
  const im=d.querySelector('.b img:not(.stp)');if(im)im.onclick=()=>openZoom(im);
  if(who!=='me'&&store)pon(who==='1019'?'x':'');
  if(who==='1019'&&store){const b=d.querySelector('.b');if(b)spark(b)}}
@@ -156,7 +156,7 @@ async function story(){
   else await say(['えっ、すごい偶然！'])
   await say(['位置情報をオンにしてもらえますか？兄の近くにいるか、私にも分かるように。']);
   await choices(['位置情報をオンにする']);startGeo();
-  await say(['ありがとうございます！','後は、すぐにリアルタイムで連絡ができるように、スマホの音を出しておいてもらえるとありがたいです。','マナーモードを切って、音量を上げておいてくださいね。','兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？',...(window.MATSU_IMG?['これが兄です。',['梅子','',{img:window.MATSU_IMG}]]:[]),'兄のクラウドに、最後に残ってた写真がこの2枚です。',
+  await say(['ありがとうございます！','後は、すぐにリアルタイムで連絡ができるように、スマホの音を出しておいてもらえるとありがたいです。','マナーモードを切って、音量を上げておいてくださいね。','兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。良くする、ってことですよね？',...(window.MATSU_IMG?['これが兄の松太郎です。',['梅子','',{img:window.MATSU_IMG}]]:[]),'兄のクラウドに、最後に残ってた写真がこの2枚です。',
    ['梅子','',{img:'img/p1.jpg?2'}],['梅子','',{img:'img/p2.jpg'}],'どこなんだろう……。兄、ここにいたのかなぁ。','もしこの場所が分かって着いたら、チャットください！']);S.step=1;S.at=S.lines.length;missN=0;save()}
  let logoP=null;
  let logoDone=false;if(S.step<3)onWord(/窓|まど/,v=>{if(logoDone||/ノルヴィエ|ロゴ|マーク|N|Ｎ|ｎ|エヌ|えぬ|紋/.test(v))return false;say(['窓がどうしました？'])},false);
@@ -169,7 +169,7 @@ async function story(){
   const hint=later(180000,()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])});
   const hint2=later(360000,()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])});
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?4'}],'兄の会社のこと、調べたら何か分かるかなぁ……。','何か手がかり見つけたら、チャットしてください！']);S.step=3;S.at=S.lines.length;missN=0;save()}
+  await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'……マークだけ、くっきり出してみますね。',['梅子','',{img:'img/mark_only.jpg?1',cls:'rise'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?4'}],'兄の会社のこと、調べたら何か分かるかなぁ……。','何か手がかり見つけたら、チャットしてください！']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4&&!S.ura){const ura=(v)=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);const ad=/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク/i.test(v||'');say([...(ad?['アドレス……！そういえば、兄の名刺の裏にありました！','ちょっと待ってください……']:['裏ですね！ちょっと待ってください……']),'あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレスも書いてありました！検索で見つからなかったら、こっちからも行けます。','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
   onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);onWord(/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク/i,v=>{if(S.ura||S.step>=4)return false;return ura(v)},false);let uh=later(180000,()=>{if(S.ura||S.step>=4)return;say(['「ノルヴィエ情報」で検索してみてもらえますか？','会社のホームページにも、きっと何かメッセージがあるはず！']);uh=later(180000,()=>{if(!S.ura&&S.step<4)say(['検索で出てきました？','……あっ、名刺って、裏にも何か書いてあったりしますよね……？'])})})
   // 会社サイトに先にたどり着いた（同じブラウザで開いた）とき
