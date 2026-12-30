@@ -301,7 +301,7 @@ if(S.step>0){$('#start').innerHTML='<div class="resume"><img src="img/icon.jpg" 
  $('#reset').onclick=()=>{if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}}}
 $('#resetBtn').onclick=e=>{e.preventDefault();if(confirm('最初からやり直しますか？今までの会話は消えます。')){localStorage.removeItem('umeko');localStorage.removeItem('umeko_admin');localStorage.removeItem('nv_seen');location.reload()}};
 $('#go').onclick=()=>{pon();{const da=localStorage.getItem('umeko_dbg_arrive');if(da){localStorage.removeItem('umeko_dbg_arrive');setTimeout(()=>arrive(da),1500)}}if(S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()};
-if(/debug=0/.test(location.search))localStorage.removeItem('umeko_dbg');else if(location.search.includes('debug'))localStorage.setItem('umeko_dbg','1');
+if(/debug=1/.test(location.search))localStorage.setItem('umeko_dbg','1');else localStorage.removeItem('umeko_dbg');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const nx=document.createElement('button');nx.textContent='⏭ 次へ';nx.style.background='#ffb3c1';nx.onclick=dbgNext;d.appendChild(nx);
  const J=[['▶ 家康公から',5],['▶ 弥次喜多から',7],['▶ 一九の像から',8]];
