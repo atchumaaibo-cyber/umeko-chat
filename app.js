@@ -196,9 +196,10 @@ async function story(){
   const t3=later(540000,()=>{if(!iyDone){iyHint=true;say(['兄、家康公の像の前で何をしてたんだろう……。','本丸の家康公の像、行ってみませんか？'])}});
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
   await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。','……そういえば、兄のメッセージって、モニュメントとか銅像の所ばかりですよね。','銅像が、カギなのかも……！']);
+  showAdmin();
   await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！']);
   const logged=()=>!!localStorage.getItem('umeko_admin');let fin=false;
-  const adm=async()=>{if(S.adminShown)return;showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。さっきまでなかったのに。','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
+  const adm=async()=>{if(S.admSaid)return;S.admSaid=1;save();showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。さっきまでなかったのに。','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
   onWord(/153|１５３|百五十三/,()=>{if(fin)return false;say(['153……！何かの番号かも。']).then(()=>{if(!S.adminShown)adm();else say(['さっきの管理者サイト、それで入れたりして……？'])})},false);
   const ht=[later(HINT_WAIT_MS*.5,()=>{if(!fin)adm()}),
    later(HINT_WAIT_MS,()=>{if(!fin)say(['兄、動画で何を撮ってたんだろう……。同じことしてみます？'])}),
