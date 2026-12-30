@@ -195,8 +195,8 @@ async function story(){
   const t2=later(360000,()=>{if(!iyDone&&!iyHint)say(['1本は安倍川……もう1本は、家康公の像の前で、兄が何かつぶやいてますよね……？'])});
   const t3=later(540000,()=>{if(!iyDone){iyHint=true;say(['兄、家康公の像の前で何をしてたんだろう……。','本丸の家康公の像、行ってみませんか？'])}});
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
-  await say([['1019','三体もあるんだぞ、三体も。'],'なんで……ブロックしたのに。','……家康公の像の前、ですよね。','……そういえば、兄のメッセージって、モニュメントとか銅像の所ばかりですよね。','銅像が、カギなのかも……！']);
-  showAdmin();
+  await say([['1019','三体もあるんだぞ、三体も。']]);showAdmin();
+  await say(['なんで……ブロックしたのに。','……家康公の像の前、ですよね。','……そういえば、兄のメッセージって、モニュメントとか銅像の所ばかりですよね。','銅像が、カギなのかも……！']);
   await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！']);
   const logged=()=>!!localStorage.getItem('umeko_admin');let fin=false;
   const adm=async()=>{if(S.admSaid)return;S.admSaid=1;save();showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。いつの間に……？','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
