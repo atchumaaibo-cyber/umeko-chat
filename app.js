@@ -17,7 +17,7 @@ let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudi
  if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
 function add(who,html,{img,video,store=true,cls}={}){window._lastProg=Date.now();if(TH.on&&store&&!video)thLine(who,img?'（写真）':html);const d=document.createElement('div');
  d.className='m '+(who==='me'?'me':who==='1019'?'x':'');
- const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>','ユウマ':'<span style="background:#f2a541;color:#fff">ユ</span>'};
+ const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>','ユウマ':'<span style="background:#f2a541;color:#fff;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%">ユ</span>'};
  let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:250px;border-radius:10px"></video>`:html;
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
  if(cls)d.classList.add(cls);log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
@@ -29,7 +29,7 @@ function spark(el){const r=el.getBoundingClientRect(),cv=document.createElement(
  (function f(){x.clearRect(0,0,W,H);let n=0;for(const p of ps){if(p.l<=0)continue;n++;p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l--;x.fillStyle=`hsla(${p.h},95%,62%,${p.l/60})`;x.beginPath();x.arc(p.x,p.y,1.6,0,6.283);x.fill()}if(n)requestAnimationFrame(f);else cv.remove()})()}
 const sys=t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;log.appendChild(d);log.scrollTop=1e9};
 const waitRs=new Set();const wait=ms=>new Promise(r=>{const f=()=>{waitRs.delete(f);clearTimeout(t);r()};const t=setTimeout(f,ms);waitRs.add(f)});
-function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>','ユウマ':'<span style="background:#f2a541;color:#fff">ユ</span>'};
+function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>','ユウマ':'<span style="background:#f2a541;color:#fff;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%">ユ</span>'};
  const d=document.createElement('div');d.className='m typing'+(who==='1019'?' x':'');d.innerHTML=`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b"><i></i><i></i><i></i></div></div>`;
  log.appendChild(d);log.scrollTop=1e9;return d}
 let lastWho='',sayQ=Promise.resolve(),lastSay=0;let sayN=0;function say(lines){sayN++;const p=sayQ.then(()=>_say(lines)).finally(()=>sayN--);sayQ=p.catch(()=>{});return p}
