@@ -1,8 +1,8 @@
 // 家康公像を映すと、台座がカラフルな「パスワード」の台座に変わる（MindAR＋three.js）
 import * as THREE from 'three';
 import {MindARThree} from './lib/mindar/mindar-image-three.prod.js';
-// 目印の写真（684×1000）の中の台座の位置（ピクセル）
-const IMW=684,IMH=1000,PED={x0:118,y0:572,x1:390,y1:850};
+// 目印の写真（2026-12-30 現地の台座正面 640×658）の中の台座の位置（ピクセル）
+const IMW=640,IMH=658,PED={x0:10,y0:14,x1:630,y1:647};
 function px(x,y){return [(x-IMW/2)/IMW,(IMH/2-y)/IMW]}
 function makeTex(pw){const c=document.createElement('canvas');c.width=544;c.height=556;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,c.width,c.height);['#ff4f7b','#ffb347','#ffe66d','#5ee6a8','#4fc3ff','#a77bff'].forEach((col,i,a)=>gr.addColorStop(i/(a.length-1),col));
@@ -13,7 +13,7 @@ function makeTex(pw){const c=document.createElement('canvas');c.width=544;c.heig
   g.font='900 190px "Hiragino Mincho ProN","Noto Serif JP",serif';g.lineWidth=10;g.strokeStyle='#fff';g.strokeText(pw,c.width/2,410);g.fillStyle='#b0002a';g.fillText(pw,c.width/2,410);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 export async function startIeyasuAR(container,{onFound,onLost,pw='???'}={}){
-  const mind=new MindARThree({container,imageTargetSrc:'ar/ieyasu.mind?v=1',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001,missTolerance:20});
+  const mind=new MindARThree({container,imageTargetSrc:'ar/ieyasu.mind?v=2',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001,missTolerance:20});
   const {renderer,scene,camera}=mind;
   scene.add(new THREE.AmbientLight(0xffffff,1.6));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(.5,1,2);scene.add(dl);
   const anchor=mind.addAnchor(0);

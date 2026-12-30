@@ -98,15 +98,15 @@ $('#camBtn').onclick=async e=>{e.preventDefault();
  // 一九の像の場面では、カメラは弥次喜多のARを開く
  const yb=[...ch.querySelectorAll('button.act')].find(x=>/一九の像を建てる/.test(x.textContent));if(yb){yb.click();return}
  $('#cam').style.display='block';const o=$('#cam .ar');o.classList.remove('on');o.style.visibility='hidden';$('#cam .pw2').textContent=pwText();
- $('#cam .msg').textContent=window.camWait?'家康公の像を、正面から全体が入るように映してください':'枠の中に合わせてください';
+ $('#cam .msg').textContent=window.camWait?'像の台座（石の四角い所）を、真正面から全体が入るように映してください':'枠の中に合わせてください';
  const v=$('#cam video'),dbg=!!localStorage.getItem('umeko_dbg');
  if(!window.camWait&&!(S.step>=5)&&!dbg){
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=s;await v.play().catch(()=>{})}catch(err){$('#cam .msg').textContent='カメラを使えませんでした'}return}
  v.style.display='none';if(dbg)$('#cam .msg').textContent='（デバッグ）家康公像を探しています…';
- {let gi=$('#cam .guide');if(!gi){gi=document.createElement('img');gi.className='guide';$('#cam').appendChild(gi)}gi.src='ar/ieyasu_guide.jpg';gi.style.display=dbg?'block':'none'}
+ {let gi=$('#cam .guide');if(!gi){gi=document.createElement('img');gi.className='guide';$('#cam').appendChild(gi)}gi.src='ar/ieyasu_guide.jpg?2';gi.style.display=dbg?'block':'none'}
  const box=$('#cam .mind');
  const show=()=>{if(!o.classList.contains('on')){o.classList.add('on');$('#cam .msg').textContent='';clearTimeout(camT);clearTimeout(camT2);setTimeout(()=>camOK(),5000)}};
- try{stopMind();const m=await import('./ieyasu_ar.js?v=2');mind=await m.startIeyasuAR(box,{pw:pwText(),onFound:()=>{show()},onLost:()=>{}})}
+ try{stopMind();const m=await import('./ieyasu_ar.js?v=3');mind=await m.startIeyasuAR(box,{pw:pwText(),onFound:()=>{show()},onLost:()=>{}})}
  catch(err){console.log('mind',err);$('#cam .msg').textContent='カメラを使えませんでした'}
  // 見つからないとき：40秒でヒント、90秒で像なしでも浮かぶ（詰まらないように）
  clearTimeout(camT);clearTimeout(camT2);
