@@ -35,7 +35,7 @@ function typing(who){const AV={'梅子':'<img src="img/icon.jpg" alt="">','松�
 let lastWho='',sayQ=Promise.resolve(),lastSay=0;let sayN=0;function say(lines){sayN++;const p=sayQ.then(()=>_say(lines)).finally(()=>sayN--);sayQ=p.catch(()=>{});return p}
 async function _say(lines){lastSay=Date.now();for(const l of lines){const [who,text,opt]=Array.isArray(l)?l:['梅子',l];
  if(lastWho==='1019'&&who!=='1019')await wait(TH.on||FAST?600:1500);lastWho=who;
- $('#st').textContent='入力中…';const t=who==='1019'?null:typing(who);await wait(FAST?Math.min(1500,450+text.length*22):Math.min(4200,1300+text.length*75));if(t)t.remove();$('#st').textContent='オンライン';add(who,text,opt||{});if(opt&&opt.video)await(TH.on?thPlay(opt.video):playWait([...log.querySelectorAll('video')].pop()))}}
+ $('#st').textContent='入力中…';const t=who==='1019'?null:typing(who);await wait(FAST?Math.min(1500,450+text.length*22):TH.on?Math.min(1800,500+text.length*30):Math.min(4200,1300+text.length*75));if(t)t.remove();$('#st').textContent='オンライン';add(who,text,opt||{});if(opt&&opt.video)await(TH.on?thPlay(opt.video):playWait([...log.querySelectorAll('video')].pop()))}}
 function playWait(v){return new Promise(r=>{if(!v)return r();let ok=false;const f=()=>{if(ok)return;ok=true;waitRs.delete(f);clearTimeout(t);r()};const t=setTimeout(f,150000);waitRs.add(f);v.addEventListener('ended',()=>setTimeout(f,600));v.play().catch(()=>{v.closest('.m')&&v.closest('.m').classList.add('tap')})})}
 function readMark(){const m=[...log.querySelectorAll('.m.me')].pop();if(m&&!m.querySelector('.rd')){const r=document.createElement('span');r.className='rd';r.textContent='既読';m.prepend(r)}}
 function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{const b=document.createElement('button');b.textContent=t;
@@ -53,6 +53,7 @@ function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b
  b.onclick=()=>{b.remove();arrive(k)};ch.appendChild(b)}},ms)}
 // --- 入力 ---
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
+function norm(v){return String(v).replace(/[\s　、。,.!！?？「」『』…]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));handle(v)};
 function handle(v){glowOff();
  if(/^[#＃]いち$/.test(v.trim())){navigator.geolocation.getCurrentPosition(p=>{const t=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);let n='';for(const k in PLACES)n+=` ／ ${PLACES[k].name}まで ${Math.round(dist({lat:p.coords.latitude,lng:p.coords.longitude},PLACES[k]))}m`;sys(`［版 ${window.APPV||'?'}］場面 ${S.step}／待っている所 ${Object.keys(waiters).map(k=>PLACES[k]?PLACES[k].name+'（'+(PLACES[k].r+Math.min(Math.round(p.coords.accuracy),15))+'m以内）':k).join('・')||'なし'}／今の位置：${t}（誤差 約${Math.round(p.coords.accuracy)}m）${n}`)},e=>sys('位置が取れませんでした：'+e.message),{enableHighAccuracy:true,timeout:20000});return}
@@ -125,17 +126,34 @@ $('#cam .close').onclick=()=>{clearTimeout(camT);clearTimeout(camT2);stopMind();
 window.camFound=()=>camOK(); // ARが目印を見つけたら呼ぶ
 function showAdmin(){const a=$('#adminLink');a.style.display='';a.classList.add('new');if(!S.adminShown){S.adminShown=1;save()}}
 // --- 花火 ---
-function fireworks(dur=22000){const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;x.scale(devicePixelRatio,devicePixelRatio);const W=innerWidth,H=innerHeight;let ps=[],rs=[];const t0=Date.now();
+// 1019 が止まる音（ピピピ…ブーン）
+function powerDown(){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+ [0,.18,.36].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(.12,t+d);g.gain.setValueAtTime(0,t+d+.09);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.1)});
+ const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(220,t+.7);o.frequency.exponentialRampToValueAtTime(30,t+2.0);g.gain.setValueAtTime(.0001,t+.7);g.gain.exponentialRampToValueAtTime(.25,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+2.1);
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.connect(lp);lp.connect(g);g.connect(AC.destination);o.start(t+.7);o.stop(t+2.2)}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([40,140,40,140,40,400,300])}catch(e){}
+ const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#000;z-index:9998;opacity:0;pointer-events:none;transition:opacity .25s';document.body.appendChild(f);
+ setTimeout(()=>{f.style.opacity='.85'},800);setTimeout(()=>{f.style.transition='opacity .8s';f.style.opacity='0'},1900);setTimeout(()=>{f.remove();res()},2800)})}
+// 花火の音
+function fwSound(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+ if(kind==='up'){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1600,t+1.0);g.gain.setValueAtTime(.02,t);g.gain.linearRampToValueAtTime(.05,t+.7);g.gain.linearRampToValueAtTime(0,t+1.0);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1.05);return}
+ const big=kind==='big',n=Math.floor(AC.sampleRate*(big?2.2:1.4)),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-k,big?2.2:3)}
+ const s=AC.createBufferSource();s.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(big?1400:2000,t);lp.frequency.exponentialRampToValueAtTime(120,t+(big?1.6:1.0));
+ const g=AC.createGain();g.gain.value=big?.9:.55;s.connect(lp);lp.connect(g);g.connect(AC.destination);s.start(t);
+ const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(big?70:95,t);o.frequency.exponentialRampToValueAtTime(30,t+.5);og.gain.setValueAtTime(big?.7:.45,t);og.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(og);og.connect(AC.destination);o.start(t);o.stop(t+.65);
+ if(Math.random()<.6){const m=Math.floor(AC.sampleRate*1.2),cb=AC.createBuffer(1,m,AC.sampleRate),cd=cb.getChannelData(0);for(let i=0;i<m;i++)cd[i]=Math.random()<.004?(Math.random()*2-1)*(1-i/m):0;const cs=AC.createBufferSource();cs.buffer=cb;const cg=AC.createGain();cg.gain.value=.35;cs.connect(cg);cg.connect(AC.destination);cs.start(t+.25)}}catch(e){}}
+function fireworks(dur=22000){return new Promise(done=>{const c=$('#fw'),x=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;x.scale(devicePixelRatio,devicePixelRatio);const W=innerWidth,H=innerHeight;let ps=[],rs=[];const t0=Date.now();
  c.style.transition='background 1.5s';c.style.background='rgba(0,0,0,.97)';
  const burst=(cx,cy,big)=>{const h=Math.random()*360,n=big?160:90,sp=big?5.5:3.8,two=Math.random()<.4;
   for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.05,s=sp*(.55+Math.random()*.45);ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:90+Math.random()*30,m:120,h:two&&i%2?h+120:h,tw:Math.random()<.3})}
-  for(let i=0;i<30;i++){const a=Math.random()*6.283,s=Math.random()*1.2;ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60,m:60,h:45,tw:true})}};
- const launch=big=>{rs.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*.012+Math.random()*3),ty:H*(.15+Math.random()*.3),big})};
- let k=0;const iv=setInterval(()=>{if(Date.now()-t0>dur-3000){clearInterval(iv);for(let i=0;i<6;i++)setTimeout(()=>launch(true),i*180);return}launch(k%5===4);if(Math.random()<.35)launch(false);k++},420);
+  for(let i=0;i<30;i++){const a=Math.random()*6.283,s=Math.random()*1.2;ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60,m:60,h:45,tw:true})}fwSound(big?'big':'small')};
+ let ups=0;const launch=big=>{rs.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*.012+Math.random()*3),ty:H*(.15+Math.random()*.3),big});if(big||ups++%3===0)fwSound('up')};
+ let k=0;const iv=setInterval(()=>{if(Date.now()-t0>dur-4000){clearInterval(iv);for(let i=0;i<8;i++)setTimeout(()=>launch(i%2===0),i*200);setTimeout(()=>{for(let i=0;i<3;i++)launch(true)},2200);return}launch(k%5===4);if(Math.random()<.35)launch(false);k++},420);
  (function f(){x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
   rs=rs.filter(r=>{r.y+=r.vy;r.vy*=.985;x.fillStyle='rgba(255,220,150,.9)';x.fillRect(r.x,r.y,2,6);if(r.y<=r.ty||r.vy>-1.2){burst(r.x,r.y,r.big);return false}return true});
   ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.l--;const al=Math.max(0,p.l/p.m)*(p.tw&&Math.random()<.5?.3:1);x.fillStyle=`hsla(${p.h},95%,${60+20*(1-p.l/p.m)}%,${al})`;x.beginPath();x.arc(p.x,p.y,p.tw?1.2:1.8,0,6.283);x.fill()});
-  ps=ps.filter(p=>p.l>0);if(ps.length||rs.length||Date.now()-t0<dur)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);c.style.background=''}})()}
+  ps=ps.filter(p=>p.l>0);if(ps.length||rs.length||Date.now()-t0<dur)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);setTimeout(()=>{c.style.background='';setTimeout(done,1600)},700)}})()})}
 // 一九の動画：できている動画は VID（config.js）に。無ければ文字で出す
 window.VID=window.VID||{};
 function V19(id,lines){return VID[id]?[['1019','',{video:VID[id]}]]:lines.map(t=>['1019',t])}
@@ -224,7 +242,7 @@ async function story(){
    if(!S.adminShown){await adm();await say(['……あ、この数字、そこのパスワードかも！'])}else await say(['これ、さっきの管理者サイトのパスワードかも！'])}
   S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
-  await say(['管理者サイトの文、いつでも見返せるように、ここに貼っておきますね！','<div class="memo">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b>34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で。<br><br>— 松太郎</div>','兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
+  await say(['管理者サイトの文、いつでも見返せるように、ここに貼っておきますね！','<div class="memo">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b>34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で、「もうおしまいにして」と伝えてくれ。<br><br>— 松太郎</div>','兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
   S.step=7;S.at=S.lines.length;save();
   const h1=later(180000,()=>{if(S.step<8)say(['何の数字だろう……？'])});
   const h2=later(360000,()=>{if(S.step<8)say(['……この形の数字、何かで見たことあるような……。'])});
@@ -251,17 +269,23 @@ async function story(){
   await new Promise(r=>onWord(/十返舎|じっぺんしゃ|ジッペンシャ|十辺舎|十遍舎/,r));ikDone=true;glowOff(true);clearTimeout(ik1);clearTimeout(ik2);clearTimeout(ik3);
   await say(V19('ik8',['……流石だな。','俺は、松太郎が作った、十返舎一九AIなんだよ。','それにしても、すべて邪魔したのに、ここまで来るとはな。']));
   await say([['1019',`松太郎もしぶとかったが、「${S.pname||'お前'}」も、しぶといなぁ。現代人ってのは、すごいもんだ。`],'十返舎一九……！','弥次さん喜多さんを書いた人……！','1019って、「いち・きゅう」……一九のこと！？']);
-  await say([...V19('a',['俺はなあ、俺だけ銅像になってないのが、納得いかないんだ。','腹立たしくて、灰になっちまいそうだ！','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで……','駿府生まれの、作者の俺が無いのが、おかしいだろ！！','松太郎に、俺の像を作れと言ったら……あいつ、鼻で笑いやがった。','「迷惑系は無理だろ」ってな！']),'こわい……。お兄さんの書き置きの「静岡の人なら分かる言葉」って、何ですか？']);
-  glowIn('静岡の人なら分かる言葉を送ってみよう',true);
-  await new Promise(r=>onWord(/いいにする|いいにし/,r,true));glowOff(true);
-  await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',...V19('ik3',['良くするだ？ふん、気が利くな……']),'止まった……？']);sys('1019 の動きが止まりました');
+  await say([...V19('a',['俺はなあ、俺だけ銅像になってないのが、納得いかないんだ。','腹立たしくて、灰になっちまいそうだ！','竹千代も、家康は三体も、俺が作った弥次さん喜多さんまで……','駿府生まれの、作者の俺が無いのが、おかしいだろ！！','松太郎に、俺の像を作れと言ったら……あいつ、鼻で笑いやがった。','「迷惑系は無理だろ」ってな！']),'こわい……。','お兄さんの書き置き……「もうおしまいにして」って、静岡の人なら分かる言葉で伝えればいいのかも……！']);
+  glowIn('「もうおしまいにして」を静岡の言葉で送ってみよう',true);
+  const IINI=/(い[いー]|ｲｲ|良い|好い|善い)(に|ﾆ)(す|し|せ|さ|ｽ|ｼ)|iini(su|shi|si)/i;
+  let iiDone=false;const iih=[later(45000,()=>{if(!iiDone)say(['そういえば……兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。'])}),later(100000,()=>{if(!iiDone)say(['「もうおしまいにする」「やめる」って、静岡の人は何て言うんだろう……？'])}),later(170000,()=>{if(!iiDone)say(['静岡の言葉だと「やめる」は「いいにする」って言うみたいです！送ってみてください！'])})];
+  onWord(/[\s\S]+/,v=>{if(iiDone||IINI.test(norm(v)))return false;say(['うーん……止まらないみたいです。','静岡の人なら分かる言葉で「もうおしまいにして」……'])},false);
+  await new Promise(r=>onWord({test:v=>IINI.test(norm(v))},r,true));iiDone=true;iih.forEach(clearTimeout);glowOff(true);
+  await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',...V19('ik3',['良くするだ？ふん、気が利くな……']),['1019','……ん？待てよ。'],['1019','「いいにする」ってのは、そういう意味だったか……。'],['1019','止めるコマンドだったなんて、気が付かなかった。'],['1019','松太郎め……トラップを仕組んだなぁ……']]);await powerDown();await say(['止まった……？']);sys('1019 の動きが止まりました');
+  await say(['「いいにする」って、静岡の言葉で「もうやめる」「おしまいにする」って意味なんですね！','兄の「もういいにするか」も、良くする、じゃなかったんだ……。','兄、ちゃんと止め方を残してくれてたんですね。']);
   await say(['あっ……兄から、動画が届きました！',...(VID.b?[['松太郎','',{video:VID.b}]]:[['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。'],['松太郎','自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。']]),['松太郎','一九の悲しみを和らげてあげてください。'],['松太郎','あなたなら、一九の銅像を建てることができるはず。弥次さん喜多さんの隣に、銅像を建ててあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
   await new Promise(r=>b.onclick=()=>{b.remove();thOff();openYajiAR().then(r)});sys('一九の銅像が建ちました');
-  thOn();await say(V19('ik4',['ありがとうなぁ……！','これが、俺の像か。','しかも、弥次と喜多の真ん中だ。一番目立つのは、俺だぞ！','駿府に生まれて、江戸で書いて……故郷に、俺の居場所なんか、ねえと思ってた。','最後にひとつ、派手にいかせてもらうぜ。','此世をば　どりやお暇に　線香の　煙とともに　灰左様なら']));thOff();fireworks(26000);await wait(1200);await say(['えっ……空に……花火！？']);await wait(22000);FAST=1;
-  await say(['……一九さんのこと、調べてみました。','十返舎一九は、駿府……今の静岡の生まれ。江戸に出て『東海道中膝栗毛』を書いて、弥次さん喜多さんを日本中で有名にした人なんです。','なのに、ふるさとの静岡には、弥次さん喜多さんの像はあっても、一九さんの像は……なかったんですね。','それと、さっきの辞世の句。','「此世をば どりやお暇に 線香の 煙とともに 灰左様なら」','この世にお別れして、お線香の煙と一緒に「はい、さようなら」。「灰（はい）」と「はい」をかけた、最後までダジャレの句なんです。','それに、こんな言い伝えもあるそうです。','一九さんは亡くなる前、着物の中にこっそり花火を仕込んでおいて……火葬のときに、それがドーンと打ち上がって、お葬式に来た人たちがびっくり！','元祖・迷惑系、なんて言われることもあるみたいです。','……さっきの花火も、きっとそういうことですよね。','現代でも、みんなに迷惑かけて……一九さんらしいですね。']);
+  thOn();await say(V19('ik4',['ありがとうなぁ……！','これが、俺の像か。','しかも、弥次と喜多の真ん中だ。一番目立つのは、俺だぞ！','駿府に生まれて、江戸で書いて……故郷に、俺の居場所なんか、ねえと思ってた。','最後にひとつ、派手にいかせてもらうぜ。','此世をば　どりやお暇に　線香の　煙とともに　灰左様なら']));thOff();await fireworks(26000);await wait(800);FAST=1;
+  await say(['えっ……今の、花火……！？','……一九さんのこと、調べてみました。','十返舎一九は、駿府……今の静岡の生まれ。江戸に出て『東海道中膝栗毛』を書いて、弥次さん喜多さんを日本中で有名にした人なんです。','なのに、ふるさとの静岡には、弥次さん喜多さんの像はあっても、一九さんの像は……なかったんですね。','それと、さっきの辞世の句。','「此世をば どりやお暇に 線香の 煙とともに 灰左様なら」','この世にお別れして、お線香の煙と一緒に「はい、さようなら」。「灰（はい）」と「はい」をかけた、最後までダジャレの句なんです。','それに、こんな言い伝えもあるそうです。','一九さんは亡くなる前、着物の中にこっそり花火を仕込んでおいて……火葬のときに、それがドーンと打ち上がって、お葬式に来た人たちがびっくり！','元祖・迷惑系、なんて言われることもあるみたいです。','……さっきの花火も、きっとそういうことですよね。','現代でも、みんなに迷惑かけて……一九さんらしいですね。']);
   await wait(1500);await say([['松太郎','梅子は私が昔作ったAIです。私に妹はいません。'],['松太郎','妹のふりをしたのは、梅子なりの頼み方だったのでしょう。来てくれて、ありがとう。']]);
-  FAST=0;const n=Object.keys(S.hidden).length;sys(`クリア　見つけた隠しポイント ${n} 個`);S.step=9;S.at=S.lines.length;missN=0;save();await wait(1500);await credits(n)}
+  FAST=0;sys('クリア！');S.step=9;S.at=S.lines.length;missN=0;save();
+  {const b=document.createElement('button');b.className='act';b.textContent='▶ エンディングへ';ch.appendChild(b);await new Promise(r=>b.onclick=()=>{b.remove();r()})}
+  await credits()}
  omake()}
 function openAR(){return new Promise(res=>{const v=$('#arv');v.style.display='flex';
  if(!window.mvLoaded){window.mvLoaded=1;const sc=document.createElement('script');sc.type='module';sc.src='lib/model-viewer.min.js';document.head.appendChild(sc)}
@@ -285,14 +309,11 @@ window.TAKE=window.TAKE||{seq:[{audio:'audio/p01.mp3?1',mood:'happy',text:'ピ�
 function credits(n){return new Promise(r=>{const c=document.createElement('div');c.id='cred';
  c.innerHTML=`<div class="roll"><h2>失踪したAI技術者と、<br>銅像と、花火と。</h2><p class="end">― おしまい ―</p>
  <dl><dt>出演</dt><dd>梅子<br>十返舎一九AI（1019）<br>松太郎</dd><dt>案内</dt><dd>ユウマ<br>ピヨ</dd><dt>協力</dt><dd>駿府の銅像のみなさん<br>竹千代君／徳川家康公／弥次さん喜多さん</dd><dt>企画・制作</dt><dd>静岡ユウマ謎クラブ</dd></dl>
- <p>見つけた隠しポイント ${n} 個</p><p>遊んでくれて、ありがとうございました！</p></div><div class="fin"><p class="big">THE END</p><p>見つけた隠しポイント ${n} 個</p></div>
+ <p>遊んでくれて、ありがとうございました！</p></div><div class="fin"><p class="big">THE END</p></div>
  <div class="btns"><a class="omk" href="omake.html">🎁 おまけのページへ</a><button>チャットに戻る</button></div>`;
  document.body.appendChild(c);c.querySelector('button').onclick=()=>{c.remove();r()};setTimeout(()=>c.classList.add('done'),17000)})}
 async function omake(){if(!S.omk0){S.omk0=1;await say(['おまけがあります！','銅像やゆかりの場所にカメラを向けると、キャラクターが出てくるおまけです。','<a href="omake.html">🎁 おまけのページ（ブックマークしておけば、いつでも遊べます）</a>']);S.at=S.lines.length;save()}
- if(!S.omk){S.omk=1;await say(['あっ、おまけ情報です！','一九さんが生まれた家の跡、と言い伝えられている場所が、駿府の町なかにあるそうです。','<a href="https://www.google.com/maps/search/?api=1&query=%E5%8D%81%E8%BF%94%E8%88%8E%E4%B8%80%E4%B9%9D%E7%94%9F%E5%AE%B6%E8%B7%A1%E4%BC%9D%E6%89%BF%E5%9C%B0" target="_blank" rel="noopener">地図で見る（十返舎一九生家跡伝承地）</a>','そこの柱にカメラを向けると……何か起きるかも？']);S.at=S.lines.length;save()}
- if(!S.omk2){S.omk2=1;await say(['それと、もうひとつ！','集合場所だった静岡駅前の「竹千代君像」にも、カメラを向けてみてください。帰り道にぜひ！']);S.at=S.lines.length;save()}
- if(!$('#ch .omk2')){const b2=document.createElement('button');b2.className='act omk2';b2.textContent='🎁 おまけ：駅前の竹千代君像でカメラを向ける';$('#ch').appendChild(b2);b2.onclick=()=>openTakeAR()}
- if($('#ch .omk'))return;const b=document.createElement('button');b.className='act omk';b.textContent='🎁 おまけ：一九の生家跡でカメラを向ける';$('#ch').appendChild(b);b.onclick=()=>openSeikaAR()}
+}
 function openSeikaAR(){if($('#sar').style.display==='block')return;const y=$('#sar'),v=$('#sar .v'),m=$('#sar .msg'),sub=$('#sar .sub');y.style.display='block';m.textContent='「十返舎一九生家跡伝承地」の柱と説明板を、正面から映してください';sub.textContent='';sub.style.display='none';sub.classList.remove('yu','pi');
  let ar=null;const end=()=>{ar&&ar.stop();ar=null;y.style.display='none'};$('#sar .close').onclick=end;
  let au=null,actx=null;if(1){au=new Audio(SEIKA.seq[0].audio||'');au.playsInline=true;au.muted=true;au.play().then(()=>{au.pause();au.currentTime=0;au.muted=false}).catch(()=>{au.muted=false});try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
