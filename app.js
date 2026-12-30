@@ -1,9 +1,17 @@
 const $=s=>document.querySelector(s),log=$('#log'),ch=$('#ch');
-const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];S.lines=S.lines.slice(0,S.at||0);
+const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];if(S.step===5&&S.adminShown&&localStorage.getItem('umeko_admin')){S.step=6;S.at=S.lines.length}S.lines=S.lines.slice(0,S.at||0);
 let FAST=0,PH=0,_ls=S.step;const save=()=>{if(S.step!==_ls){_ls=S.step;PH++}localStorage.setItem('umeko',JSON.stringify(S))};
 // 場面が変わったら出さないヒント（場面＝PH。ステップが進むか、phase() で上がる）
 const HQ=[];{const _ct=window.clearTimeout.bind(window);window.clearTimeout=x=>{if(x&&x.fn){x.used=1}else _ct(x)}}function later(ms,fn){const p=PH;if(S.mode==='hard'){const e={p,ms,fn};HQ.push(e);return e}return setTimeout(()=>{if(PH===p)fn()},ms)}
 function hintNow(){const c=HQ.filter(e=>e.p===PH&&!e.used).sort((a,b)=>a.ms-b.ms);for(const e of c){e.used=1;const n0=sayN,a0=!!S.adminShown,cb=$('#camBtn').style.color;e.fn();if(sayN!==n0||a0!==!!S.adminShown||cb!==$('#camBtn').style.color)return}say(['うーん……今は、特にヒントは思いつかないです。','気づいたこと、何でも送ってみてください！'])}function phase(){PH++}
+// シャッター音＋白いフラッシュ（名刺を撮る）
+function shutter(){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const click=(t0,len,f)=>{const n=Math.floor(AC.sampleRate*len),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.8;const g=AC.createGain();g.gain.value=.9;s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start(AC.currentTime+t0)};
+ click(0,.05,2500);click(.09,.07,1800)}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+ const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:9999;opacity:.95;pointer-events:none';document.body.appendChild(f);
+ setTimeout(()=>{f.style.transition='opacity .6s';f.style.opacity='0'},120);
+ setTimeout(()=>{f.remove();res()},900)})}
 let AC;function pon(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
  o.frequency.value=kind==='x'?180:880;o.type=kind==='x'?'sawtooth':'sine';g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(kind==='x'?.6:.25));o.start();o.stop(AC.currentTime+.6)}catch(e){}
  if(navigator.vibrate)navigator.vibrate(kind==='x'?[80,60,80,60,200]:60)}
@@ -169,7 +177,7 @@ async function story(){
   const hint=later(180000,()=>{if(!done)say(['写真と本物、どこか違う所ありますか？'])});
   const hint2=later(360000,()=>{if(!done)say(['写真、タップすると大きくできますよ。気になる所を拡大してみてください。'])});
   await logoP;done=true;logoDone=true;clearTimeout(hint);clearTimeout(hint2);
-  await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'……マークだけ、くっきり出してみますね。',['梅子','',{img:'img/mark_only.jpg?1',cls:'rise'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。',['梅子','',{img:'img/meishi.jpg?4'}],'兄の会社のこと、調べたら何か分かるかなぁ……。','何か手がかり見つけたら、チャットしてください！']);S.step=3;S.at=S.lines.length;missN=0;save()}
+  await say(['えっ、窓の中にマーク……？ほんとだ！',['梅子','',{img:'img/mark.jpg?1'}],'……マークだけ、くっきり出してみますね。',['梅子','',{img:'img/mark_only.jpg?1',cls:'rise'}],'これ、兄の会社のマークです！「ノルヴィエ情報」って会社です。','……でも待ってください。こんな窓、本物にはないんですよね？','誰かがわざと写真に入れたってこと……？兄？それとも別の誰か……？','誰かのメッセージかも……！','兄の名刺、写真撮って送りますね。']);await shutter();await say([['梅子','',{img:'img/meishi.jpg?4'}],'兄の会社のこと、調べたら何か分かるかなぁ……。','何か手がかり見つけたら、チャットしてください！']);S.step=3;S.at=S.lines.length;missN=0;save()}
  if(S.step<4&&!S.ura){const ura=(v)=>{if(S.ura)return false;S.ura=1;clearTimeout(uh);const ad=/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク/i.test(v||'');say([...(ad?['アドレス……！そういえば、兄の名刺の裏にありました！','ちょっと待ってください……']:['裏ですね！ちょっと待ってください……']),'あっ、ありました！',['梅子','',{img:'img/meishi_ura.jpg?2'}],'ホームページのアドレスも書いてありました！検索で見つからなかったら、こっちからも行けます。','あっ……そういえば、この名刺、兄の机の上に1枚だけぽつんと置いてあったんです。','これも、もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
   onWord(/裏|うら|ウラ|反対|ひっくり|back/i,ura,false);onWord(/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク/i,v=>{if(S.ura||S.step>=4)return false;return ura(v)},false);let uh=later(180000,()=>{if(S.ura||S.step>=4)return;say(['「ノルヴィエ情報」で検索してみてもらえますか？','会社のホームページにも、きっと何かメッセージがあるはず！']);uh=later(180000,()=>{if(!S.ura&&S.step<4)say(['検索で出てきました？','……あっ、名刺って、裏にも何か書いてあったりしますよね……？'])})})
   // 会社サイトに先にたどり着いた（同じブラウザで開いた）とき
@@ -334,6 +342,8 @@ function opening(go){const o=document.createElement('div');o.id='op';o.innerHTML
   setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),700);go()},1300)}}
 function startGame(){{const da=localStorage.getItem('umeko_dbg_arrive');if(da){localStorage.removeItem('umeko_dbg_arrive');setTimeout(()=>arrive(da),1500)}}if(S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()}
 $('#go').onclick=()=>{if(S.step>0)return startGame();$('#start').style.display='none';opening(startGame)};
+// 管理者サイトの「チャットに戻る」からは、再開画面を出さずにそのままチャットへ
+if(S.step>0&&/back/.test(location.search)){try{history.replaceState(null,'','index.html')}catch(e){}$('#go').click();addEventListener('pointerdown',()=>{try{if(typeof AC!=='undefined'&&AC&&AC.state==='suspended')AC.resume()}catch(e){}},{once:true})}
 if(/debug=1/.test(location.search))localStorage.setItem('umeko_dbg','1');else localStorage.removeItem('umeko_dbg');
 if(localStorage.getItem('umeko_dbg')){const d=document.createElement('div');d.id='dbg';for(const k in PLACES){const b=document.createElement('button');b.textContent=PLACES[k].name;b.onclick=()=>arrive(k);d.appendChild(b)}
  const nx=document.createElement('button');nx.textContent='⏭ 次へ';nx.style.background='#ffb3c1';nx.onclick=dbgNext;d.appendChild(nx);
