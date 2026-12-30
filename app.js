@@ -46,7 +46,7 @@ function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));handle(v)};
 function handle(v){glowOff();
- if(/^[#＃]いち$/.test(v.trim())){navigator.geolocation.getCurrentPosition(p=>{const t=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);let n='';for(const k in PLACES)n+=` ／ ${PLACES[k].name}まで ${Math.round(dist({lat:p.coords.latitude,lng:p.coords.longitude},PLACES[k]))}m`;sys(`今の位置：${t}（誤差 約${Math.round(p.coords.accuracy)}m）${n}`)},e=>sys('位置が取れませんでした：'+e.message),{enableHighAccuracy:true,timeout:20000});return}
+ if(/^[#＃]いち$/.test(v.trim())){navigator.geolocation.getCurrentPosition(p=>{const t=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);let n='';for(const k in PLACES)n+=` ／ ${PLACES[k].name}まで ${Math.round(dist({lat:p.coords.latitude,lng:p.coords.longitude},PLACES[k]))}m`;sys(`［版 ${window.APPV||'?'}］今の位置：${t}（誤差 約${Math.round(p.coords.accuracy)}m）${n}`)},e=>sys('位置が取れませんでした：'+e.message),{enableHighAccuracy:true,timeout:20000});return}
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
  setTimeout(readMark,700);if(hiddenCheck(v))return;smalltalk(v)}
 const STAMPS=[['tsuita','着いたよ！'],['ok','OK！'],['hatena','？？？'],['matte','ちょっと待って'],['arigato','ありがとう'],['makasete','まかせて！']];
