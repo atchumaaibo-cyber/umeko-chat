@@ -2,9 +2,21 @@
 <style>body{font-family:monospace;background:#0d1117;color:#c9d1d9;padding:24px;max-width:520px;margin:auto}input,button{font:inherit;padding:8px;font-size:16px}#note{display:none;background:#fff;color:#222;padding:20px;font-family:serif;line-height:2;margin-top:20px}</style></head><body>
 <h2>管理者ログイン「家康」</h2><form id="f"><input id="p" placeholder="パスワード（数字3桁）" inputmode="numeric"> <button>ログイン</button></form><p id="e" style="color:#e63946"></p><p id="bk"><a href="index.html?back" style="color:#8ab4f8">← チャットに戻る</a></p>
 <div id="note">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b style="font-size:1.3em;letter-spacing:.05em">34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で、「もうおしまいにして」と伝えてくれ。<br><br>— 松太郎<br><br><a href="index.html?back">チャットに戻る</a></div>
+<style>#ld{position:fixed;inset:0;background:#000;color:#3f3;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;letter-spacing:.15em}
+#ld .t{font-size:22px;margin-bottom:14px}#ld .bar{width:70%;max-width:320px;height:10px;border:1px solid #3f3}#ld .bar i{display:block;height:100%;width:0;background:#3f3}
+#ld .p{font-size:12px;margin-top:8px;color:#8f8}#ld.warn{animation:sh .08s 6}#ld.warn .t{color:#e63946}@keyframes sh{0%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}100%{transform:none}}
+#ld .x{position:absolute;color:#e63946;font-size:28px;opacity:0;transition:opacity .1s}#ld.warn .x{opacity:1}</style>
 <script src="config.js"></script><script>
+function loading(){return new Promise(res=>{const d=document.createElement('div');d.id='ld';d.innerHTML='<div class="t">NOW LOADING</div><div class="bar"><i></i></div><div class="p">0%</div><div class="x">……見てるぞ</div>';document.body.appendChild(d);
+ const bar=d.querySelector('.bar i'),p=d.querySelector('.p'),t=d.querySelector('.t');let v=0,dots=0;
+ try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+ const iv=setInterval(()=>{dots=(dots+1)%4;
+  if(v<63)v=Math.min(63,v+Math.random()*9);else{clearInterval(iv);
+   setTimeout(()=>{d.classList.add('warn');t.textContent='ERROR 1019';try{navigator.vibrate&&navigator.vibrate([80,40,80,40,200])}catch(e){}
+    setTimeout(()=>{d.classList.remove('warn');t.textContent='NOW LOADING';const iv2=setInterval(()=>{v+=Math.random()*12;if(v>=100){v=100;clearInterval(iv2);p.textContent='100%';t.textContent='ACCESS GRANTED';setTimeout(()=>{d.remove();res()},700)}bar.style.width=v+'%';p.textContent=Math.floor(v)+'%'},160)},1100)},700);return}
+  bar.style.width=v+'%';p.textContent=Math.floor(v)+'%';t.textContent='NOW LOADING'+'.'.repeat(dots)},180)})}
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('p').value.trim();
 const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-if(h===ADMIN_HASH){localStorage.setItem('umeko_admin','1');document.getElementById('f').style.display='none';document.getElementById('bk').style.display='none';document.getElementById('note').style.display='block';document.getElementById('e').textContent=''}
+if(h===ADMIN_HASH){document.getElementById('f').style.display='none';document.getElementById('bk').style.display='none';document.getElementById('e').textContent='';await loading();localStorage.setItem('umeko_admin','1');document.getElementById('note').style.display='block'}
 else document.getElementById('e').textContent='パスワードが違います'};
 </script></body></html>

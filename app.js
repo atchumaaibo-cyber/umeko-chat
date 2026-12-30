@@ -43,7 +43,7 @@ function choices(list){ch.innerHTML='';return new Promise(r=>list.forEach(t=>{co
 // --- 位置情報 ---
 const near={},here={};function dist(a,b){const R=6371e3,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;
  const x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-let geoFix=0;function startGeo(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{geoFix=Date.now();const me={lat:p.coords.latitude,lng:p.coords.longitude};
+let geoFix=0;function startGeo(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{geoFix=Date.now();const me={lat:p.coords.latitude,lng:p.coords.longitude};window._lastMe=me;
  for(const k in PLACES){const dd=dist(me,PLACES[k]);if(PLACES[k].pre&&dd<PLACES[k].pre&&onNear[k]){const f=onNear[k];delete onNear[k];f()}const inn=dd<PLACES[k].r+Math.min(p.coords.accuracy,15);here[k]=inn;if(inn)arrive(k)}},e=>geoWarn(e&&e.code===1),{enableHighAccuracy:true,maximumAge:5000});setTimeout(()=>{if(!geoFix)geoWarn(false)},60000)}
 let geoWarned=false;function geoWarn(denied){if(geoWarned||geoFix||localStorage.getItem('umeko_dbg'))return;geoWarned=true;
  say(['あれ……？今いる場所が、こちらから分からないみたいです。','着いたら、下の「着いたよ！」スタンプで教えてください！'].concat(denied?['（iPhoneなら「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safari」を「使用中のみ」にすると、使えるようになります）']:[]))}
@@ -63,7 +63,7 @@ const STAMPS=[['tsuita','着いたよ！'],['ok','OK！'],['hatena','？？？']
 STAMPS.forEach(([e,t])=>{const b=document.createElement('button');b.innerHTML=`<img src="img/st/${e}.png" alt="${t}">`;b.title=t;b.onclick=()=>{if(!S.stamp){S.stamp=1;save();$('#coach')&&$('#coach').remove()}add('me',`<img class="stp" src="img/st/${e}.png" alt="${t}">`);handle(t)};$('#stamps').appendChild(b)});
 if(S.stamp)$('#coach')&&$('#coach').remove();
 onWord(/着いた|ついた|到着/,()=>{const k=Object.keys(waiters)[0];if(!k)return false;
- if(k==='yajikita'&&S.step>=7&&Date.now()-geoFix<60000&&!location.search.includes('debug')){say(['うーん……位置を見ると、まだ数字の場所とはズレてるみたいです。','その場所の、すぐそばまで行ってみてもらえますか？']);return}
+ if(k==='yajikita'&&S.step>=7&&Date.now()-geoFix<60000&&!location.search.includes('debug')&&!(window._lastMe&&dist(window._lastMe,PLACES.yajikita)<100)&&!(window._yjTry=(window._yjTry||0)+1,window._yjTry>1)){say(['うーん……位置を見ると、まだ数字の場所とはズレてるみたいです。','その場所の、すぐそばまで行ってみてもらえますか？','（もう着いているなら、もう一度「着いたよ！」を押してください）']);return}
  arrive(k)},false);
 let missN=0,busyUntil=0,lastPick='';
 function pick(a){let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===lastPick);lastPick=x;return x}
@@ -212,6 +212,7 @@ async function story(){
   const seen=()=>{if(S.ura||S.step>=4||!(+localStorage.getItem('nv_seen')>S.t3))return;S.ura=1;clearTimeout(uh);say(['えっ、会社のホームページ、もう見つけたんですか！？すごい……！','あっ……そういえば、兄の机の上に、この名刺が1枚だけぽつんと置いてあったんです。','もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
   addEventListener('storage',e=>{if(e.key==='nv_seen')seen()});addEventListener('focus',seen);document.addEventListener('visibilitychange',()=>{if(!document.hidden)seen()});seen()}
  onWord(/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク|x\.gd|zcU44/i,()=>{if(!S.ura||S.step>=6)return false;say(['ホームページはここです！','<a href="https://atchumaaibo-cyber.github.io/norvie-joho/" target="_blank" rel="noopener">ノルヴィエ情報 ホームページ</a>'])},false);
+ onWord(/銀美|ぎんみ|ギンミ|ginmi|チャンネル/i,()=>{if(S.ytFound||S.step<5||S.step>=7)return false;S.ytFound=1;save();say(['「銀美さんぽ」……！それ、兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo/shorts" target="_blank" rel="noopener">銀美さんぽ（YouTube）</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！'])},false);
  let ytP=null,ytDone=false;
  if(S.step<5){ytP=new Promise(r=>onWord(/youtube|ユーチューブ|ゆーちゅーぶ|銀美|ぎんみ|ギンミ|さんぽ|散歩|サンポ/i,r));
   onWord(/ようつべ|ヨウツベ/,()=>{if(ytDone)return false;say(['ようつべ……？なんだろう？！'])},false);
@@ -225,9 +226,9 @@ async function story(){
   else await say(['YouTubeですか……！','確か兄、チャンネルを開設したって言ってたっけ……。','検索したら、何か出てくるかも……！','見つけたら教えてください！']);S.step=5;S.at=S.lines.length;missN=0;save();
   // 自分で検索してもらう。見つからないときだけ少しずつヒント
   const YTURL='https://www.youtube.com/@ginmi-sanpo/shorts';
-  later(180000,()=>{if(S.step===5&&!window._iyHere)say(['甲冑の説明板に、何か名前が書いてあったような……？それで検索してみたら……？'])});
-  later(360000,()=>{if(S.step===5&&!window._iyHere)say(['「銀美さんぽ」で検索してみました？'])});
-  later(540000,()=>{if(S.step===5&&!window._iyHere)say(['あっ、ありました！兄のチャンネルです！',`<a href="${YTURL}" target="_blank" rel="noopener">銀美さんぽ（YouTube）</a>`,'……このYouTube、何か違和感あるんですよね。'])})}
+  later(180000,()=>{if(S.step===5&&!window._iyHere&&!S.ytFound)say(['甲冑の説明板に、何か名前が書いてあったような……？それで検索してみたら……？'])});
+  later(360000,()=>{if(S.step===5&&!window._iyHere&&!S.ytFound)say(['「銀美さんぽ」で検索してみました？'])});
+  later(540000,()=>{if(S.step===5&&!window._iyHere&&!S.ytFound){S.ytFound=1;say(['あっ、ありました！兄のチャンネルです！',`<a href="${YTURL}" target="_blank" rel="noopener">銀美さんぽ（YouTube）</a>`,'……このYouTube、何か違和感あるんですよね。'])}})}
  if(S.step<6){const a=(window._iyArrived||window._iyRes)?Promise.resolve():arriveAt('ieyasu');let iyDone=false,iyHint=false;
   a.then(()=>{iyDone=true;window._iyHere=1});
   const iyGo=()=>{if(iyDone||iyHint)return false;iyHint=true;say(['……家康公の像！？','兄の動画にも、家康公の像が映ってました……！','本丸の家康公の像のところ、行ってみてもらえますか？','着いたら教えてください！'])};
