@@ -1,9 +1,11 @@
 const $=s=>document.querySelector(s),log=$('#log'),ch=$('#ch');
 const S=JSON.parse(localStorage.getItem('umeko')||'{}');S.step=S.step||0;S.hidden=S.hidden||{};S.lines=S.lines||[];if(S.step===5&&S.adminShown&&localStorage.getItem('umeko_admin')){S.step=6;S.at=S.lines.length}else if(S.step===5&&S.adminShown){window._iyRes=1;S.at=S.lines.length}S.lines=S.lines.slice(0,S.at||0);
-let FAST=0,PH=0,_ls=S.step;const save=()=>{if(S.step!==_ls){_ls=S.step;PH++}localStorage.setItem('umeko',JSON.stringify(S))};
+// プレイの記録（改善用。スマホの中だけに残り、最後に「記録を送る」で渡す）
+const LG=(()=>{try{return JSON.parse(localStorage.getItem('umeko_log')||'[]')}catch(e){return[]}})();function lg(k,v){try{LG.push([Date.now(),S.step,k,String(v==null?'':v).replace(/<[^>]+>/g,'').slice(0,120)]);if(LG.length>4000)LG.splice(0,LG.length-4000);localStorage.setItem('umeko_log',JSON.stringify(LG))}catch(e){}}
+let FAST=0,PH=0,_ls=S.step;const save=()=>{if(S.step!==_ls){_ls=S.step;PH++;lg('場面',S.step)}localStorage.setItem('umeko',JSON.stringify(S))};
 // 場面が変わったら出さないヒント（場面＝PH。ステップが進むか、phase() で上がる）
-const HQ=[];{const _ct=window.clearTimeout.bind(window);window.clearTimeout=x=>{if(x&&x.fn){x.used=1}else _ct(x)}}function later(ms,fn){const p=PH;if(S.mode==='hard'){const e={p,ms,fn};HQ.push(e);return e}return setTimeout(()=>{if(PH===p)fn()},ms)}
-function hintNow(){const c=HQ.filter(e=>e.p===PH&&!e.used).sort((a,b)=>a.ms-b.ms);for(const e of c){e.used=1;const n0=sayN,a0=!!S.adminShown,cb=$('#camBtn').style.color;e.fn();if(sayN!==n0||a0!==!!S.adminShown||cb!==$('#camBtn').style.color)return}say(['うーん……今は、特にヒントは思いつかないです。','気づいたこと、何でも送ってみてください！'])}function phase(){PH++}
+const HQ=[];{const _ct=window.clearTimeout.bind(window);window.clearTimeout=x=>{if(x&&x.fn){x.used=1}else _ct(x)}}function later(ms,fn){const p=PH;if(S.mode==='hard'){const e={p,ms,fn};HQ.push(e);return e}return setTimeout(()=>{if(PH===p){lg('自動ヒント',Math.round(ms/1000)+'秒後');fn()}},ms)}
+function hintNow(){lg('💡ボタン','');const c=HQ.filter(e=>e.p===PH&&!e.used).sort((a,b)=>a.ms-b.ms);for(const e of c){e.used=1;const n0=sayN,a0=!!S.adminShown,cb=$('#camBtn').style.color;e.fn();if(sayN!==n0||a0!==!!S.adminShown||cb!==$('#camBtn').style.color)return}say(['うーん……今は、特にヒントは思いつかないです。','気づいたこと、何でも送ってみてください！'])}function phase(){PH++}
 // シャッター音＋白いフラッシュ（名刺を撮る）
 function shutter(){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
  const click=(t0,len,f)=>{const n=Math.floor(AC.sampleRate*len),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.8;const g=AC.createGain();g.gain.value=.9;s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start(AC.currentTime+t0)};
@@ -20,7 +22,7 @@ function add(who,html,{img,video,store=true,cls}={}){window._lastProg=Date.now()
  const AV={'梅子':'<img src="img/icon.jpg" alt="">','松太郎':'<span>松</span>','1019':'<span>?</span>','ユウマ':'<span style="background:#f2a541;color:#fff;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%">ユ</span>'};
  let inner=img?`<img src="${img}" data-full="${img.replace('.jpg','_l.jpg')}" alt="">`:video?`<video src="${video}" controls playsinline style="max-width:250px;border-radius:10px"></video>`:html;
  d.innerHTML=who==='me'?`<div class="b">${inner}</div>`:`<div class="mav">${AV[who]||''}</div><div class="mc"><span class="who">${who}</span><div class="b">${inner}</div></div>`;
- if(cls)d.classList.add(cls);log.appendChild(d);log.scrollTop=1e9;if(store){S.lines.push([who,html,img||'',video||'']);save()}
+ if(cls)d.classList.add(cls);log.appendChild(d);log.scrollTop=1e9;if(store){if(who!=='me')lg(who,img?'（写真）':video?'（動画）':html);S.lines.push([who,html,img||'',video||'']);save()}
  const im=d.querySelector('.b img:not(.stp)');if(im)im.onclick=()=>openZoom(im);
  if(who!=='me'&&store)pon(who==='1019'?'x':'');
  if(who==='1019'&&store&&!TH.on){const b=d.querySelector('.b');if(b)spark(b)}}
@@ -48,13 +50,13 @@ let geoFix=0;function startGeo(){if(!navigator.geolocation)return;navigator.geol
 let geoWarned=false;function geoWarn(denied){if(geoWarned||geoFix||localStorage.getItem('umeko_dbg'))return;geoWarned=true;
  say(['あれ……？今いる場所が、こちらから分からないみたいです。','着いたら、下の「着いたよ！」スタンプで教えてください！'].concat(denied?['（iPhoneなら「設定」→「プライバシーとセキュリティ」→「位置情報サービス」→「Safari」を「使用中のみ」にすると、使えるようになります）']:[]))}
 const waiters={},onNear={};function arriveAt(k){return new Promise(r=>{if(here[k]){near[k]=1;r()}else waiters[k]=r})}
-function arrive(k){if(!waiters[k])return;if(near[k])return;near[k]=1;if(waiters[k]){const r=waiters[k];delete waiters[k];r()}}
+function arrive(k){if(!waiters[k])return;if(near[k])return;near[k]=1;lg('到着',k);if(waiters[k]){const r=waiters[k];delete waiters[k];r()}}
 function fallbackButton(k,label,ms=25000){setTimeout(()=>{if(waiters[k]){const b=document.createElement('button');b.className='act';b.textContent=label;
  b.onclick=()=>{b.remove();arrive(k)};ch.appendChild(b)}},ms)}
 // --- 入力 ---
 const handlers=[];function onWord(re,fn,once=true){handlers.push({re,fn,once})}
 function norm(v){return String(v).replace(/[\s　、。,.!！?？「」『』…]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
-$('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));handle(v)};
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;$('#in').value='';add('me',v.replace(/</g,'&lt;'));lg('入力',v);handle(v)};
 function handle(v){glowOff();
  if(/^[#＃]いち$/.test(v.trim())){navigator.geolocation.getCurrentPosition(p=>{const t=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);let n='';for(const k in PLACES)n+=` ／ ${PLACES[k].name}まで ${Math.round(dist({lat:p.coords.latitude,lng:p.coords.longitude},PLACES[k]))}m`;sys(`［版 ${window.APPV||'?'}］場面 ${S.step}／待っている所 ${Object.keys(waiters).map(k=>PLACES[k]?PLACES[k].name+'（'+(PLACES[k].r+Math.min(Math.round(p.coords.accuracy),15))+'m以内）':k).join('・')||'なし'}／今の位置：${t}（誤差 約${Math.round(p.coords.accuracy)}m）${n}`)},e=>sys('位置が取れませんでした：'+e.message),{enableHighAccuracy:true,timeout:20000});return}
  for(let i=0;i<handlers.length;i++){if(handlers[i].re.test(v)){const h=handlers[i];if(!h.once&&h.fn(v)===false)continue;if(h.once){handlers.splice(i,1);h.fn(v)}setTimeout(readMark,700);return}}
@@ -333,8 +335,8 @@ function credits(n){return new Promise(r=>{const c=document.createElement('div')
  c.innerHTML=`<div class="roll"><h2>失踪したAI技術者と、<br>銅像と、花火と。</h2><p class="end">― おしまい ―</p>
  <dl><dt>出演</dt><dd>梅子<br>十返舎一九AI（1019）<br>松太郎</dd><dt>案内</dt><dd>ユウマ<br>ピヨ</dd><dt>協力</dt><dd>駿府の銅像のみなさん<br>竹千代君／徳川家康公／弥次さん喜多さん</dd><dt>企画・制作</dt><dd>静岡ユウマ謎クラブ</dd></dl>
  <p>遊んでくれて、ありがとうございました！</p></div><div class="fin"><p class="big">THE END</p></div>
- <div class="btns"><a class="omk" href="omake.html">🎁 おまけのページへ</a><button>チャットに戻る</button></div>`;
- document.body.appendChild(c);c.querySelector('button').onclick=()=>{c.remove();r()};setTimeout(()=>c.classList.add('done'),17000)})}
+ <div class="btns"><a class="omk" href="omake.html">🎁 おまけのページへ</a><button class="lgb">📝 プレイの記録を送る</button><button class="bk">チャットに戻る</button></div>`;
+ document.body.appendChild(c);lg('クリア','');c.querySelector('.bk').onclick=()=>{c.remove();r()};c.querySelector('.lgb').onclick=()=>sendLog();setTimeout(()=>c.classList.add('done'),17000)})}
 async function omake(){if(!S.omk0){S.omk0=1;await say(['おまけがあります！','銅像やゆかりの場所にカメラを向けると、キャラクターが出てくるおまけです。','<a href="omake.html">🎁 おまけのページ（ブックマークしておけば、いつでも遊べます）</a>']);S.at=S.lines.length;save()}
 }
 function openSeikaAR(){if($('#sar').style.display==='block')return;const y=$('#sar'),v=$('#sar .v'),m=$('#sar .msg'),sub=$('#sar .sub');y.style.display='block';m.textContent='「十返舎一九生家跡伝承地」の柱と説明板を、正面から映してください';sub.textContent='';sub.style.display='none';sub.classList.remove('yu','pi');
@@ -345,11 +347,11 @@ function openTakeAR(){if($('#sar').style.display==='block')return;const y=$('#sa
  let ar=null;const end=()=>{ar&&ar.stop();ar=null;y.style.display='none'};$('#sar .close').onclick=end;
  let au=new Audio(TAKE.seq[0].audio||'');au.playsInline=true;au.muted=true;au.play().then(()=>{au.pause();au.currentTime=0;au.muted=false}).catch(()=>{au.muted=false});let actx=null;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
  m.textContent='読み込み中…';
- import('./takechiyo_ar.js?v=4').then(async mod=>{ar=await mod.startTakechiyoAR(v,{...TAKE,audio:au,actx,fun:true,onFound:async()=>{m.textContent='';try{while(!ar)await wait(50);const fm=await import('./yaji_fun.js?v=2');await fm.startFun(ar,{AC:actx,script:fm.TAKEFUN,audioBase:'audio/take/fun/',GY:ar.ground,yH:0.85,pH:1.15,yX:-0.6,pX:0.62,Z:0.15,far:3,show:(w,t)=>{sub.style.display='block';sub.textContent=w+'：'+t;sub.classList.toggle('pi',w==='ピヨ')},onEnd:()=>{m.textContent='（もう一度見るときは、閉じてから開き直してください）'}})}catch(e){console.log('takefun',e)}},onLine:t=>{sub.style.display='block';sub.textContent='ピヨ：'+t;sub.classList.add('pi')},onEnd:()=>{m.textContent='（もう一度見るときは、閉じてから開き直してください）'}});if(m.textContent==='読み込み中…')m.textContent='静岡駅前の「竹千代君像」を、正面から映してください'}).catch(e=>{console.log('takeAR',e);m.textContent='カメラのARが使えないみたいです'})}
+ import('./takechiyo_ar.js?v=4').then(async mod=>{ar=await mod.startTakechiyoAR(v,{...TAKE,audio:au,actx,fun:true,onFound:async()=>{m.textContent='';try{while(!ar)await wait(50);const fm=await import('./yaji_fun.js?v=3');await fm.startFun(ar,{AC:actx,script:fm.TAKEFUN,audioBase:'audio/take/fun/',GY:ar.ground,yH:0.85,pH:1.15,yX:-0.6,pX:0.62,Z:0.15,far:3,show:(w,t)=>{sub.style.display='block';sub.textContent=w+'：'+t;sub.classList.toggle('pi',w==='ピヨ')},onEnd:()=>{m.textContent='（もう一度見るときは、閉じてから開き直してください）'}})}catch(e){console.log('takefun',e)}},onLine:t=>{sub.style.display='block';sub.textContent='ピヨ：'+t;sub.classList.add('pi')},onEnd:()=>{m.textContent='（もう一度見るときは、閉じてから開き直してください）'}});if(m.textContent==='読み込み中…')m.textContent='静岡駅前の「竹千代君像」を、正面から映してください'}).catch(e=>{console.log('takeAR',e);m.textContent='カメラのARが使えないみたいです'})}
 function openYajiAR(){return new Promise(async res=>{const y=$('#yar'),v=$('#yar .v');y.style.display='block';$('#yar .msg').textContent='弥次さん喜多さんの像を、正面から映してください';
  let ar=null,done=false;const end=()=>{if(done)return;done=true;ar&&ar.stop();y.style.display='none';$('#yar .snap').style.display='none';$('#yar .floor').style.display='';$('#yar .shot').style.display='none';const c=$('#yar .close');c.textContent='閉じる';c.classList.remove('next');res()};
  $('#yar .close').onclick=end;$('#yar .floor').onclick=()=>{ar&&ar.stop();ar=null;y.style.display='none';done=true;openAR().then(res)};
- try{const m=await import('./yaji_ar.js?v=7');ar=await m.startYajiAR(v,{keepStill:/omake/.test(location.search),onTap:ikTap,onFound:()=>{if(window._ikFound)return;window._ikFound=1;$('#yar .msg').textContent='……一九が、弥次さん喜多さんの真ん中に！';setTimeout(()=>{$('#yar .msg').textContent='一九の銅像が、建ちました！ 一九をタップしてみてください';ikSay('どうだ！ 真ん中が一番似合うだろ！');$('#yar .snap').style.display='block';$('#yar .floor').style.display='none';const c=$('#yar .close');if(!/omake/.test(location.search)){c.textContent='次へ ▶';c.classList.add('next')}if(/omake/.test(location.search)&&!window._yajiTalk){window._yajiTalk=1;setTimeout(async()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const fm=await import('./yaji_fun.js?v=2');await fm.startFun(ar,{AC,fwSound,show:(w,t)=>{$('#yar .msg').textContent=w+'：'+t},onEnd:()=>{$('#yar .msg').textContent='一九・ユウマ・ピヨと記念撮影してみてください'}})}catch(e){console.log('fun',e);await voiceTalk(YV.omake,(w,t)=>{$('#yar .msg').textContent=(w==='ユウマ'?'ユウマ：':'一九：')+t})}window._yajiTalk=0},1500)}},5000)}});
+ try{const m=await import('./yaji_ar.js?v=7');ar=await m.startYajiAR(v,{keepStill:/omake/.test(location.search),onTap:ikTap,onFound:()=>{if(window._ikFound)return;window._ikFound=1;$('#yar .msg').textContent='……一九が、弥次さん喜多さんの真ん中に！';setTimeout(()=>{$('#yar .msg').textContent='一九の銅像が、建ちました！ 一九をタップしてみてください';ikSay('どうだ！ 真ん中が一番似合うだろ！');$('#yar .snap').style.display='block';$('#yar .floor').style.display='none';const c=$('#yar .close');if(!/omake/.test(location.search)){c.textContent='次へ ▶';c.classList.add('next')}if(/omake/.test(location.search)&&!window._yajiTalk){window._yajiTalk=1;setTimeout(async()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const fm=await import('./yaji_fun.js?v=3');await fm.startFun(ar,{AC,fwSound,show:(w,t)=>{$('#yar .msg').textContent=w+'：'+t},onEnd:()=>{$('#yar .msg').textContent='一九・ユウマ・ピヨと記念撮影してみてください'}})}catch(e){console.log('fun',e);await voiceTalk(YV.omake,(w,t)=>{$('#yar .msg').textContent=(w==='ユウマ'?'ユウマ：':'一九：')+t})}window._yajiTalk=0},1500)}},5000)}});
  $('#yar .snap').onclick=()=>{if(!ar||!ar.snap)return;try{const u=ar.snap();const z=$('#yar .shot');z.querySelector('img').src=u;z.querySelector('a').href=u;z.style.display='flex';ikSay('おう、いい男に撮れたろ？')}catch(e){console.log('snap',e)}};
  $('#yar .shot .x').onclick=()=>{$('#yar .shot').style.display='none'}}
  catch(e){console.log('yajiAR',e);$('#yar .msg').textContent='カメラのARが使えないみたいです。下のボタンで床に建ててください'}})}
@@ -386,8 +388,8 @@ function opening(go){const o=document.createElement('div');o.id='op';o.innerHTML
   let k=0;(function f(){k++;x.clearRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';x.strokeStyle=`rgba(255,255,255,${Math.max(0,1-k/40)})`;x.lineWidth=6;x.beginPath();x.arc(cx,cy,k*18,0,6.283);x.stroke();
    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.08;p.l--;x.fillStyle=`hsla(${p.h},95%,65%,${Math.max(0,p.l/90)})`;x.beginPath();x.arc(p.x,p.y,3,0,6.283);x.fill()});if(k<80)requestAnimationFrame(f)})();
   setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),700);go()},1300)}}
-function startGame(){{const da=localStorage.getItem('umeko_dbg_arrive');if(da){localStorage.removeItem('umeko_dbg_arrive');setTimeout(()=>arrive(da),1500)}}if(S.step>=6||S.adminShown)showAdmin();$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()}
-$('#go').onclick=()=>{if(S.step>0)return startGame();$('#start').style.display='none';opening(startGame)};
+function startGame(){if(window._sg)return;window._sg=1;{const da=localStorage.getItem('umeko_dbg_arrive');if(da){localStorage.removeItem('umeko_dbg_arrive');setTimeout(()=>arrive(da),1500)}}if(S.step>=6||S.adminShown)showAdmin();$('#start')&&$('#start').remove();if(S.step>0){replay();if(S.step>=1)startGeo()}story()}
+$('#go').onclick=()=>{lg(S.step>0?'つづきから':'はじめから',S.mode==='hard'?'むずかしい':'かんたん');if(S.step>0)return startGame();$('#start').style.display='none';opening(startGame)};
 // 管理者サイトの「チャットに戻る」からは、再開画面を出さずにそのままチャットへ
 if(S.step>0&&/back/.test(location.search)){try{history.replaceState(null,'','index.html')}catch(e){}$('#go').click();addEventListener('pointerdown',()=>{try{if(typeof AC!=='undefined'&&AC&&AC.state==='suspended')AC.resume()}catch(e){}},{once:true})}
 if(/debug=1/.test(location.search))localStorage.setItem('umeko_dbg','1');else localStorage.removeItem('umeko_dbg');
@@ -425,3 +427,17 @@ $('#zoom button').onclick=e=>{e.stopPropagation();closeZoom()};
  b.onclick=()=>{b.style.display='none';window._lastProg=Date.now();try{dbgNext()}catch(e){}};
  setInterval(()=>{const busy=$('#cam').style.display==='block'||$('#yar').style.display==='block'||$('#sar').style.display==='block'||$('#zoom').style.display==='flex';
   const show=S.step>=1&&S.step<9&&!busy&&Date.now()-window._lastProg>180000;b.style.display=show?'block':'none'},5000)})();
+
+// 記録をテキストにして渡す（共有→だめならダウンロード）
+function logText(){const p=n=>String(n).padStart(2,'0'),f=t=>{const d=new Date(t);return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
+ let t0=0;for(const e of LG)if(/はじめから/.test(e[2]))t0=e[0];if(!t0&&LG[0])t0=LG[0][0];
+ const el=t=>{const s=Math.max(0,Math.round((t-t0)/1000));return '+'+Math.floor(s/60)+'分'+p(s%60)+'秒'};
+ const L=['静岡ARG プレイの記録',new Date().toLocaleString('ja-JP'),'端末: '+navigator.userAgent,''];
+ for(const e of LG){if(e[0]<t0)continue;L.push(f(e[0])+' '+el(e[0])+' [場面'+e[1]+'] '+e[2]+(e[3]?'：'+e[3]:''))}
+ return L.join('\n')}
+async function sendLog(){const txt=logText(),name='play_log_'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.txt';
+ try{const file=new File([txt],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'プレイの記録'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:'プレイの記録',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();try{navigator.clipboard.writeText(txt)}catch(e){}}
+window.sendLog=sendLog;window.logText=logText;
+if(/[?&]log\b/.test(location.search)){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;background:#fff;overflow:auto;padding:12px;font:13px/1.6 sans-serif';o.innerHTML='<button id="lgS" style="font-size:16px;padding:8px 14px">📝 記録を送る</button> <button id="lgX" style="font-size:16px;padding:8px 14px">閉じる</button><pre style="white-space:pre-wrap"></pre>';o.querySelector('pre').textContent=logText();document.body.appendChild(o);o.querySelector('#lgS').onclick=sendLog;o.querySelector('#lgX').onclick=()=>o.remove()}

@@ -17,6 +17,7 @@ function loading(){return new Promise(res=>{const d=document.createElement('div'
   bar.style.width=v+'%';p.textContent=Math.floor(v)+'%';t.textContent='NOW LOADING'+'.'.repeat(dots)},180)})}
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('p').value.trim();
 const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+try{const L=JSON.parse(localStorage.getItem('umeko_log')||'[]'),st=(JSON.parse(localStorage.getItem('umeko')||'{}').step)||0;L.push([Date.now(),st,'管理者ログイン',h===ADMIN_HASH?'成功':'まちがい（'+v.slice(0,20)+'）']);localStorage.setItem('umeko_log',JSON.stringify(L))}catch(_){}
 if(h===ADMIN_HASH){document.getElementById('f').style.display='none';document.getElementById('bk').style.display='none';document.getElementById('e').textContent='';await loading();localStorage.setItem('umeko_admin','1');document.getElementById('note').style.display='block'}
 else document.getElementById('e').textContent='パスワードが違います'};
 </script></body></html>

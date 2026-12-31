@@ -95,7 +95,7 @@ export async function startFun(ar,{AC,show,fwSound,audioBase='audio/yaji/fun/',o
   let fwOn=false;async function fireworks(){fwOn=true;for(let i=0;i<14&&fwOn;i++){burst();await wait(450+Math.random()*450)}}
   // --- 声と口パク ---
   let an=null,abuf=null,talking=null;
-  async function voice(id,text){try{if(AC.state==='suspended')await AC.resume();const r=await fetch(audioBase+id+'.mp3?1');if(!r.ok)throw 0;const b=await AC.decodeAudioData(await r.arrayBuffer());
+  async function voice(id,text){try{if(AC.state==='suspended')await AC.resume();const r=await fetch(audioBase+id+'.mp3?2');if(!r.ok)throw 0;const b=await AC.decodeAudioData(await r.arrayBuffer());
       return await new Promise(res=>{const s=AC.createBufferSource();s.buffer=b;an=AC.createAnalyser();an.fftSize=512;abuf=new Uint8Array(512);s.connect(an);an.connect(AC.destination);s.onended=()=>setTimeout(res,250);s.start()})}
     catch(e){an=null;await wait(900+text.length*110)}}
   // --- 毎フレーム ---
