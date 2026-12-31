@@ -136,6 +136,11 @@ async function playVoice(id){try{AC=AC||new (window.AudioContext||window.webkitA
 async function voiceTalk(list,show){for(const [who,id,text] of list){show(who,text);const ok=await playVoice(id);if(!ok)await wait(900+text.length*110)}}
 async function sayVoice(list){await sayQ;await voiceTalk(list,(who,text)=>{lastWho=who;add(who,text)})}
 // 1019 が止まる音（ピピピ…ブーン）
+function bigX(){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+ [0,.12].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(180,t+d);o.frequency.exponentialRampToValueAtTime(90,t+d+.25);g.gain.setValueAtTime(.18,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.3);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.32)})}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+ const d=document.createElement('div');d.className='bigx';d.innerHTML='<span>✕</span>';document.body.appendChild(d);
+ setTimeout(()=>d.classList.add('out'),1100);setTimeout(()=>{d.remove();res()},1500)})}
 function powerDown(){return new Promise(res=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
  [0,.18,.36].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(.12,t+d);g.gain.setValueAtTime(0,t+d+.09);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.1)});
  const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(220,t+.7);o.frequency.exponentialRampToValueAtTime(30,t+2.0);g.gain.setValueAtTime(.0001,t+.7);g.gain.exponentialRampToValueAtTime(.25,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+2.1);
@@ -292,7 +297,7 @@ async function story(){
   let iiDone=false;const iih=[later(45000,()=>{if(!iiDone)say(['そういえば……兄、最後に会ったとき「もういいにするか」ってつぶやいてたんです。'])}),later(100000,()=>{if(!iiDone)say(['「もうおしまいにする」「やめる」って、静岡の人は何て言うんだろう……？'])}),later(170000,()=>{if(!iiDone)say(['静岡の言葉だと「やめる」は「いいにする」って言うみたいです！送ってみてください！'])})];
   onWord(/[\s\S]+/,v=>{if(iiDone||IINI.test(norm(v)))return false;say(['うーん……止まらないみたいです。','静岡の人なら分かる言葉で「もうおしまいにして」……'])},false);
   await new Promise(r=>onWord({test:v=>IINI.test(norm(v))},r,true));iiDone=true;iih.forEach(clearTimeout);glowOff(true);
-  await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。',...V19('ik3',['良くするだ？ふん、気が利くな……']),['1019','……ん？待てよ。'],['1019','「いいにする」ってのは、そういう意味だったか……。'],['1019','止めるコマンドだったなんて、気が付かなかった。'],['1019','松太郎め……トラップを仕組んだなぁ……']]);await powerDown();await say(['止まった……？']);sys('1019 の動きが止まりました');
+  await say(['いいにする……？良くする、ってことですか？よく分からないけど、送ります。']);await bigX();await say([...V19('ik3',['良くするだ？ふん、気が利くな……']),['1019','……ん？待てよ。'],['1019','「いいにする」ってのは、そういう意味だったか……。'],['1019','止めるコマンドだったなんて、気が付かなかった。'],['1019','松太郎め……トラップを仕組んだなぁ……']]);await powerDown();await say(['止まった……？']);sys('1019 の動きが止まりました');
   await say(['「いいにする」って、静岡の言葉で「もうやめる」「おしまいにする」って意味なんですね！','兄の「もういいにするか」も、良くする、じゃなかったんだ……。','兄、ちゃんと止め方を残してくれてたんですね。']);
   await say(['あっ……兄から、動画が届きました！',...(VID.b?[['松太郎','',{video:VID.b}]]:[['松太郎','一九AIを作ったのは、私です。一九AIが暴走してしまいました。'],['松太郎','一九AIは、ネットにある文字や画像をすべて見張っていて、私の書くものは消されてしまいます。'],['松太郎','だから、現地に行って本物を見ないと分からない形に、メッセージを分けて残しました。'],['松太郎','自由に動けない私は、昔作った梅子AIに、救世主を探してくれるよう頼んだのです。']]),['松太郎','一九の悲しみを和らげてあげてください。'],['松太郎','あなたなら、一九の銅像を建てることができるはず。弥次さん喜多さんの隣に、銅像を建ててあげてください。']]);S.step=8;S.at=S.lines.length;missN=0;save()}
  if(S.step<9){const b=document.createElement('button');b.className='act';b.textContent='一九の像を建てる';ch.appendChild(b);
