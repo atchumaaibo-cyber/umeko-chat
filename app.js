@@ -255,7 +255,7 @@ async function story(){
   await say(['この家康公の像にも、何か絶対ありますよね！','わかったら教えてください！'])}else showAdmin();
   const logged=()=>!!localStorage.getItem('umeko_admin');let fin=false;
   const adm=async()=>{if(S.admSaid)return;S.admSaid=1;save();showAdmin();await say(['あれ？チャットのいちばん下に、赤い字で「管理者サイト「家康」」って……。いつの間に……？','開いたらパスワードを聞かれました。','この像にパスワードが隠れてる……？'])};
-  onWord(/153|１５３|百五十三/,()=>{if(fin)return false;say(['153……！何かの番号かも。']).then(()=>{if(!S.adminShown)adm();else say(['さっきの管理者サイト、それで入れたりして……？'])})},false);
+  onWord({test:v=>{const d=String(v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));return d.includes(String(0x99))||String(v).includes(String.fromCharCode(30334,20116,21313,19977))}},()=>{if(fin)return false;say([String(0x99)+'……！何かの番号かも。']).then(()=>{if(!S.adminShown)adm();else say(['さっきの管理者サイト、それで入れたりして……？'])})},false);
   const ht=[later(HINT_WAIT_MS*.5,()=>{if(!fin)adm()}),
    later(HINT_WAIT_MS,()=>{if(!fin)say(['兄、動画で何を撮ってたんだろう……。同じことしてみます？'])}),
    later(HINT_WAIT_MS*2,()=>{if(!fin){$('#camBtn').style.color='#d6476b';$('#camBtn').textContent='▶ カメラ'}})];
