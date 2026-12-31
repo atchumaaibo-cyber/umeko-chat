@@ -212,6 +212,7 @@ async function story(){
   const seen=()=>{if(S.ura||S.step>=4||!(+localStorage.getItem('nv_seen')>S.t3))return;S.ura=1;clearTimeout(uh);say(['えっ、会社のホームページ、もう見つけたんですか！？すごい……！','あっ……そういえば、兄の机の上に、この名刺が1枚だけぽつんと置いてあったんです。','もしかして兄からのメッセージ……？','会社のホームページにも、きっと何かメッセージがあるはず！','何か見つかったら教えてください！']).then(()=>{S.at=S.lines.length;save()})};
   addEventListener('storage',e=>{if(e.key==='nv_seen')seen()});addEventListener('focus',seen);document.addEventListener('visibilitychange',()=>{if(!document.hidden)seen()});seen()}
  onWord(/URL|ＵＲＬ|アドレス|ホームページ|HP|ＨＰ|サイト|リンク|x\.gd|zcU44/i,()=>{if(!S.ura||S.step>=6)return false;say(['ホームページはここです！','<a href="https://atchumaaibo-cyber.github.io/norvie-joho/" target="_blank" rel="noopener">ノルヴィエ情報 ホームページ</a>'])},false);
+ onWord(/編集|テロップ|字幕|BGM|ＢＧＭ|音楽|効果音|ロゴ|サムネ|撮ったまま|雑|手抜き|素人/i,()=>{if(S.step!==5||window._iyHere||S.edSaid)return false;S.edSaid=1;save();say(['……あ、ほんとだ。','ほかの2本は、テロップも音楽もちゃんと付いてるのに……','家康公の像の動画だけ、撮ったまま、なんにも編集されてない……。','ほかのはちゃんと編集してるのに、これだけ……変です。','急いでたのか……それとも、あの動画だけ、何か伝えたいことがあるのかも……！']);if(window._iyGo)setTimeout(()=>window._iyGo(),100)},false);
  onWord(/銀美|ぎんみ|ギンミ|ginmi|チャンネル/i,()=>{if(S.ytFound||S.step<5||S.step>=7)return false;S.ytFound=1;save();say(['「銀美さんぽ」……！それ、兄のチャンネルです！','<a href="https://www.youtube.com/@ginmi-sanpo/shorts" target="_blank" rel="noopener">銀美さんぽ（YouTube）</a>','……このYouTube、何か違和感あるんですよね。','ここまで来られたあなたなら、この違和感に気がつけるはず……！！'])},false);
  let ytP=null,ytDone=false;
  if(S.step<5){ytP=new Promise(r=>onWord(/youtube|ユーチューブ|ゆーちゅーぶ|銀美|ぎんみ|ギンミ|さんぽ|散歩|サンポ/i,r));
@@ -232,13 +233,14 @@ async function story(){
  if(S.step<6){const a=(window._iyArrived||window._iyRes)?Promise.resolve():arriveAt('ieyasu');let iyDone=false,iyHint=false;
   a.then(()=>{iyDone=true;window._iyHere=1});
   const iyGo=()=>{if(iyDone||iyHint)return false;iyHint=true;say(['……家康公の像！？','兄の動画にも、家康公の像が映ってました……！','本丸の家康公の像のところ、行ってみてもらえますか？','着いたら教えてください！'])};
+  window._iyGo=iyGo;
   onWord(/家康|いえやす|イエヤス|権現|大御所|鷹|たか|タカ|本丸|駿府城|天守|銅像|像|三体|動画|再生|同じ|角度|撮影|撮って|変|違う|ちがう|おかしい|変わ|気づ|気付|きづ|わかった|分かった|これ|ここ|場所|行く|いく|向か/,iyGo,false);
   // 家康公の動画（足元→像→台座、「管理者用か～」）を見た人の言葉
   onWord(/管理者|かんりしゃ|カンリシャ|管理人|admin/i,()=>{if(S.step>=6)return false;say(S.adminShown?['管理者……！','そういえば、チャットのいちばん下にも「管理者サイト」って出てますよね……？']:['「管理者用か～」って、兄、つぶやいてましたよね。','何の管理者なんだろう……。家康公の像と、関係あるのかな？'])},false);
   onWord(/しゃべらな|喋らな|話さな|無言|何も言わ|なにも言わ|静か|つぶや|呟/,()=>{if(S.step>=6)return false;say(['兄、動画だと、ほとんどしゃべらないんですよね……。','映してるのは、家康公の像の足元から……台座まで。','あの台座に、何かあるのかな……？'])},false);
   onWord(/台座|だいざ|石|銘板|足元|あしもと|段|階段/,()=>{if(S.step>=6||!iyDone)return false;say(['台座……！','兄の動画と同じように、カメラで映してみたら、何か分かるかも！'])},false);
-  const t1=later(180000,()=>{if(!iyDone&&!iyHint)say(['兄の動画、2本とも見てみました？'])});
-  const t2=later(360000,()=>{if(!iyDone&&!iyHint)say(['1本は安倍川……もう1本は、家康公の像の前で、兄が何かつぶやいてますよね……？'])});
+  const t1=later(180000,()=>{if(!iyDone&&!iyHint)say(['兄の動画、3本とも見てみました？'])});
+  const t2=later(360000,()=>{if(!iyDone&&!iyHint)say(['3本のうち、家康公の像の前のだけ、なんだか雰囲気が違いますよね……？'])});
   const t3=later(540000,()=>{if(!iyDone){iyHint=true;say(['兄、家康公の像の前で何をしてたんだろう……。','本丸の家康公の像、行ってみませんか？'])}});
   await a;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);
   if(!window._iyRes){await say([['1019','三体もあるんだぞ、三体も。']]);showAdmin();
