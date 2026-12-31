@@ -165,3 +165,5 @@ body.big .sys{font-size:15px}
 body.big .who{font-size:13px}
 body.big #in{font-size:18px}
 body.big #th .tl,body.big #th .ln{font-size:18px}
+
+body.th #stwrap{display:none}
