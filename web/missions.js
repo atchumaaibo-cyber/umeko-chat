@@ -180,6 +180,20 @@ M.place = (m, box, done, ctx) => {
   giveUp(box, (lv, n) => { clearInterval(id); done(lv, n); });
 };
 
+// 4択クイズ：全問を合計○秒で。調べるひまを与えず、得意な人が光る
+M.quiz = (m, box, done) => {
+  const qs = m.questions.map(q => ({ ...q, order: [0, 1, 2, 3].sort(() => Math.random() - .5) }));
+  let i = 0, ok = 0, fin = false; const tm = $('p', { class: 'msg' }), area = $('div');
+  const end = () => { if (fin) return; fin = true; stop(); done(lvByMin(ok, m.levels), `${qs.length}問中${ok}問正解`); };
+  const show = () => {
+    if (i >= qs.length) return end(); const q = qs[i]; area.innerHTML = '';
+    area.append($('p', { class: 'small' }, `${i + 1} / ${qs.length}問`), $('p', { class: 'mtext' }, q.q));
+    q.order.forEach(k => area.append($('button', { class: 'go wide', on: { click: () => { if (k === q.a) ok++; i++; show(); } } }, q.choices[k])));
+  };
+  box.append(tm, area, $('p', { class: 'small' }, `${m.levels[0]}問で1、${m.levels[1]}問で2、${m.levels[2]}問で3`)); show();
+  const stop = timer(m.seconds, tm, end);
+};
+
 window.MISSIONS = M;
-window.MISSION_TYPES = { answer: '答えを入れる（謎解き・なぞなぞ・協力）', keywords: '合言葉を集める（交渉）', tap: '連打', stop: 'ぴったりストップ', diff: '間違い探し', estimate: '長さ推定', luck: '運勝負', collect: '写真収集', memory: '記憶力', judge: '自己判定（音声など）', place: '写真から場所探し' };
+window.MISSION_TYPES = { answer: '答えを入れる（謎解き・なぞなぞ・協力）', keywords: '合言葉を集める（交渉）', tap: '連打', stop: 'ぴったりストップ', diff: '間違い探し', estimate: '長さ推定', luck: '運勝負', collect: '写真収集', memory: '記憶力', judge: '自己判定（音声など）', place: '写真から場所探し', quiz: '4択クイズ（時間制限）' };
 })();
