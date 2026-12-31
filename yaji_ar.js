@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MindARThree} from './lib/mindar/mindar-image-three.prod.js';
-export async function startYajiAR(container,{onFound,onTap}={}){
+export async function startYajiAR(container,{onFound,onTap,keepStill}={}){
   const mind=new MindARThree({container,imageTargetSrc:'ar/yajikita.mind?v=1',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001,missTolerance:30});
   const {renderer,scene,camera}=mind;
   scene.add(new THREE.HemisphereLight(0xfff4e0,0x404040,2.2));
@@ -26,11 +26,14 @@ export async function startYajiAR(container,{onFound,onTap}={}){
   container.addEventListener('pointerdown',e=>{if(!ikku.visible||grow<1)return;const r=renderer.domElement.getBoundingClientRect();
     pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,camera);
     if(ray.intersectObject(ikku,true).length){hop=1;onTap&&onTap()}});
-  const t0=performance.now();
+  const t0=performance.now();const frames=[];const ik={shake:0,hop:0,droop:0,still:!!keepStill};
   renderer.setAnimationLoop(()=>{const t=(performance.now()-t0)/1000;
     if(shown)anchor.group.visible=true;   // 一度建ったら、人が前に入って見失っても最後の位置に残す
     if(grow<1){grow=Math.min(1,grow+0.02);ikku.scale.setScalar(base*(0.2+0.8*(1-Math.pow(1-grow,3))))}
-    else{ikku.rotation.y=Math.sin(t*1.3)*0.12;ikku.rotation.z=Math.sin(t*2.1)*0.02}   // 得意げに少し揺れる
+    else if(!ik.still){ikku.rotation.y=Math.sin(t*1.3)*0.12;ikku.rotation.z=Math.sin(t*2.1)*0.02}   // 得意げに少し揺れる
+    else{ik.shake=Math.max(0,ik.shake-0.016);ik.droop+=((ik.droopT||0)-ik.droop)*0.08;ikku.rotation.z=Math.sin(t*55)*0.035*ik.shake;ikku.rotation.x=ik.droop*0.18;ikku.rotation.y=0}
+    if(ik.hop>0){ik.hop=Math.max(0,ik.hop-0.035);ikku.position.y=-0.33+Math.sin(ik.hop*Math.PI)*0.09}
+    for(const f of frames)f(t);
     if(hop>0){hop=Math.max(0,hop-0.03);ikku.position.y=-0.33+Math.sin(hop*Math.PI)*0.06}
     renderer.render(scene,camera)});
   // 記念写真：カメラ映像＋一九を1枚にして、枠と文字を付ける
@@ -49,5 +52,5 @@ export async function startYajiAR(container,{onFound,onTap}={}){
     g.fillStyle='#ffd36b';g.fillText('祝　十返舎一九像　建立',W/2,H-m-fs*1.35);
     g.font=`bold ${Math.round(fs*.45)}px sans-serif`;g.fillStyle='#fff';g.fillText('駿府・弥次喜多の真ん中にて　'+new Date().toLocaleDateString('ja-JP'),W/2,H-m-fs*.5);
     return c.toDataURL('image/jpeg',.9)}
-  return {snap,stop(){renderer.setAnimationLoop(null);mind.stop();container.innerHTML=''}};
+  return {snap,anchor,scene,camera,renderer,ikku,ik,frames,stop(){renderer.setAnimationLoop(null);mind.stop();container.innerHTML=''}};
 }
