@@ -2,13 +2,13 @@
 // 陣の座標は駿府城公園まわりの仮置き。実際の開催前に管理画面の「地図タップで陣を追加」で置き直す。
 window.JINTORI_DEFAULT = {
   title: "街中リアル陣取り（仮）",
-  center: [34.9775, 138.3838],
-  hexSize: 28,            // 塗りマス（六角形）の半径 m
+  center: [34.9790, 138.3830],
+  hexSize: 22,            // 塗りマス（六角形）の半径 m
   arriveRadius: 25,       // 到着判定の半径 m（ここにGPS誤差を最大15m上乗せ）
   gpsSlack: 15,
   minutes: 90,            // 制限時間
   paintRings: [0, 1, 2, 3],   // クリア度0〜3 で塗れる広さ（何周ぶん）
-  zoneBonus: 2,           // エリア独占で全陣の塗りが +何周
+  zoneBonus: 1,           // エリア独占で全陣の塗りが +何周
   stealNeed: 2,           // 敵の陣を奪うのに必要なクリア度
   teams: [
     { id: "pink", name: "ピンク", color: "#ff2d95" },
@@ -17,19 +17,24 @@ window.JINTORI_DEFAULT = {
   ],
   zones: [
     { id: "N", name: "北エリア" },
-    { id: "C", name: "お堀エリア" },
-    { id: "S", name: "南エリア" }
+    { id: "H", name: "本丸エリア" },
+    { id: "W", name: "西エリア" },
+    { id: "E", name: "東南エリア" }
   ],
+  // 座標は地図から読んだ仮置き（巽櫓・甲冑・家康公像だけは静岡ARGの現地調整の値）。下見で直す
   spots: [
-    { id: "s1", name: "陣1 北門",       lat: 34.98035, lng: 138.38300, zone: "N", mission: "m_nazo1" },
-    { id: "s2", name: "陣2 北の角",     lat: 34.98010, lng: 138.38560, zone: "N", mission: "m_tap" },
-    { id: "s3", name: "陣3 家康公像",   lat: 34.97946, lng: 138.38279, zone: "N", mission: "m_memory" },
-    { id: "s4", name: "陣4 西の堀",     lat: 34.97760, lng: 138.38050, zone: "C", mission: "m_diff" },
-    { id: "s5", name: "陣5 公園の真ん中", lat: 34.97790, lng: 138.38330, zone: "C", mission: "m_riddle" },
-    { id: "s6", name: "陣6 巽櫓",       lat: 34.97704, lng: 138.38494, zone: "C", mission: "m_estimate" },
-    { id: "s7", name: "陣7 甲冑",       lat: 34.97558, lng: 138.38486, zone: "S", mission: "m_luck" },
-    { id: "s8", name: "陣8 南西の角",   lat: 34.97520, lng: 138.38180, zone: "S", mission: "m_stop" },
-    { id: "s9", name: "陣9 南の通り",   lat: 34.97400, lng: 138.38400, zone: "S", mission: "m_collect" }
+    { id: "s1",  name: "北御門の橋",     lat: 34.98133, lng: 138.38314, zone: "N", mission: "m_nazo1" },
+    { id: "s2",  name: "北の芝生",       lat: 34.98076, lng: 138.38293, zone: "N", mission: "m_tap" },
+    { id: "s3",  name: "東の池",         lat: 34.97970, lng: 138.38453, zone: "N", mission: "m_sound" },
+    { id: "s4",  name: "家康公像",       lat: 34.979464, lng: 138.382787, zone: "H", mission: "m_memory" },
+    { id: "s5",  name: "本丸跡",         lat: 34.97882, lng: 138.38314, zone: "H", mission: "m_riddle" },
+    { id: "s6",  name: "西の広場",       lat: 34.97847, lng: 138.38175, zone: "H", mission: "m_diff" },
+    { id: "s7",  name: "西の堀ばた",     lat: 34.97926, lng: 138.38025, zone: "W", mission: "m_coop" },
+    { id: "s8",  name: "南西の角（坤櫓あたり）", lat: 34.97768, lng: 138.38084, zone: "W", mission: "m_stop" },
+    { id: "s9",  name: "大手門あと",     lat: 34.97689, lng: 138.38164, zone: "W", mission: "m_collect" },
+    { id: "s10", name: "巽櫓",           lat: 34.977042, lng: 138.384942, zone: "E", mission: "m_estimate" },
+    { id: "s11", name: "甲冑（城代橋）", lat: 34.975580, lng: 138.384856, zone: "E", mission: "m_luck" },
+    { id: "s12", name: "東の堀ばた",     lat: 34.97962, lng: 138.38560, zone: "E", mission: "m_nego" }
   ],
   // 予備のミッション（交換券や陣の割り当て替えで使う）も含めた全ミッション
   missions: [
@@ -60,13 +65,13 @@ window.JINTORI_DEFAULT = {
       text: "次の音を録音して、みんなに聞かせよう。\n・信号機の音\n・鳥の声\n・お店のBGM",
       rubric: ["1つ録れた", "2つ録れた", "3つ全部録れた"], record: true },
     { id: "m_coop", type: "answer", kind: "協力", title: "二手に分かれて",
-      text: "陣5の看板の最初の数字 × 陣6の看板の最後の数字 = ？\n（離れた仲間と連絡を取り合おう。試作用の仮の答え 24）",
+      text: "「本丸跡」にいる仲間が見つけた数字 ×「西の広場」にいる仲間が見つけた数字 = ？\n（離れた仲間と連絡を取り合おう。試作用の仮の答え 24）",
       answers: ["24"], hints: [], grade: "time", times: [180, 300, 600] },
     { id: "m_nego", type: "keywords", kind: "交渉", title: "お店で合言葉",
       text: "協力店の人に「陣取り中です」と声をかけて、合言葉をもらおう。\n（試作用の仮の合言葉：みかん／さくら／ふじ）",
       answers: ["みかん", "さくら", "ふじ"], levels: [1, 2, 3] },
     { id: "m_photo", type: "place", kind: "写真から場所探し", title: "この景色はどこ？",
       text: "写真の場所を探して、その場所に立とう。早いほど高得点。\n（試作では写真の代わりに説明文。管理画面で写真と目的地を登録）",
-      clue: "大きな石垣の角。お堀の水面がすぐ下に見える。", target: [34.97690, 138.38520], radius: 20, times: [180, 420, 900] }
+      clue: "大きな石垣の角。お堀の水面がすぐ下に見える。", target: [34.97720, 138.38420], radius: 20, times: [180, 420, 900] }
   ]
 };

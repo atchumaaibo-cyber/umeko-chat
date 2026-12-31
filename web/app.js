@@ -341,5 +341,5 @@ document.addEventListener('change', e => {
 load(); setOrigin(); initMap();
 if (/[?&]sim\b/.test(location.search)) { pos.sim = true; setPos(cfg.center, 5); }
 startGeo(); render(); setInterval(tick, 1000); setInterval(() => { if (!el('sheet').classList.contains('on')) render(); }, 15000); tick();
-window.JT = { st: () => st, cfg: () => cfg, setPos, render };
+window.JT = { st: () => st, cfg: () => cfg, map: () => map, setPos, render };
 })();
