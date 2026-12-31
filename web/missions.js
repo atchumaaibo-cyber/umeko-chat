@@ -194,6 +194,23 @@ M.quiz = (m, box, done) => {
   const stop = timer(m.seconds, tm, end);
 };
 
+// 方角当て：スマホを目標（富士山など）に向けて「ここ！」。コンパスが無い端末はダイヤルで答える
+M.compass = (m, box, done) => {
+  let head = null; const big = $('div', { class: 'big' }, '--°'); const msg = $('p', { class: 'small' });
+  const on = e => { const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null; if (h != null) { head = (h + 360) % 360; big.textContent = head.toFixed(0) + '°'; } };
+  const start = async () => {
+    try { if (window.DeviceOrientationEvent?.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+    addEventListener('deviceorientationabsolute', on); addEventListener('deviceorientation', on);
+    setTimeout(() => { if (head == null) { msg.textContent = 'コンパスが使えないので、下のダイヤルで方角を選んでね'; dial.style.display = 'block'; } }, 2500);
+  };
+  const dial = $('input', { type: 'range', min: 0, max: 359, value: 0, style: 'display:none;width:100%' });
+  dial.addEventListener('input', () => { head = +dial.value; big.textContent = head + '°'; });
+  const fin = () => { if (head == null) return; removeEventListener('deviceorientationabsolute', on); removeEventListener('deviceorientation', on);
+    let err = Math.abs(((head - m.bearing) % 360 + 540) % 360 - 180); done(lvByMax(err, m.levels), `向けた方角 ${head.toFixed(0)}°（正解 ${m.bearing}°、ずれ ${err.toFixed(0)}°）`); };
+  box.append(big, msg, dial, $('button', { class: 'go wide', on: { click: start } }, 'コンパスを使う'), $('button', { class: 'pad', on: { click: fin } }, 'ここ！'),
+    $('p', { class: 'small' }, `ずれ ${m.levels[2]}°以内で3、${m.levels[1]}°以内で2、${m.levels[0]}°以内で1。北が0°、東が90°`));
+};
+
 window.MISSIONS = M;
-window.MISSION_TYPES = { answer: '答えを入れる（謎解き・なぞなぞ・協力）', keywords: '合言葉を集める（交渉）', tap: '連打', stop: 'ぴったりストップ', diff: '間違い探し', estimate: '長さ推定', luck: '運勝負', collect: '写真収集', memory: '記憶力', judge: '自己判定（音声など）', place: '写真から場所探し', quiz: '4択クイズ（時間制限）' };
+window.MISSION_TYPES = { answer: '答えを入れる（謎解き・なぞなぞ・協力）', keywords: '合言葉を集める（交渉）', tap: '連打', stop: 'ぴったりストップ', diff: '間違い探し', estimate: '長さ推定', luck: '運勝負', collect: '写真収集', memory: '記憶力', judge: '自己判定（音声など）', place: '写真から場所探し', quiz: '4択クイズ（時間制限）', compass: '方角当て' };
 })();
