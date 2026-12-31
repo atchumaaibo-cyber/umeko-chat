@@ -5,7 +5,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {VRMLoaderPlugin,VRMUtils} from './lib/vrm/three-vrm.module.min.js';
 import {MindARThree} from './lib/mindar/mindar-image-three.prod.js';
 const IMW=332,IMH=900;   // 読み取り写真の大きさ（2026-12-30 現地で撮った正面）
-export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,onEnd}={}){
+export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,onEnd,fun}={}){
   const mind=new MindARThree({container,imageTargetSrc:'ar/takechiyo.mind?v=2',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001,missTolerance:30});
   const {renderer,scene,camera}=mind;
   scene.add(new THREE.HemisphereLight(0xffffff,0x888888,2.2));const dl=new THREE.DirectionalLight(0xffffff,1.8);dl.position.set(.5,1,2);scene.add(dl);
@@ -15,7 +15,7 @@ export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,
   const pv=vrm.scene;pv.traverse(o=>{o.frustumCulled=false});
   // 身長160cm。像（台座込み）の写真の高さ≒1.6m とみて、写真の高さの約0.75倍
   const Hh=1.25,s=Hh/1.6;pv.scale.setScalar(s);
-  const by=(IMH/2-IMH*0.73)/IMW;pv.position.set(0.62,by,0.15);pv.rotation.y=-0.4;pv.visible=false;anchor.group.add(pv);
+  const by=(IMH/2-IMH*0.73)/IMW;pv.position.set(0.62,by,0.15);pv.rotation.y=-0.4;pv.visible=false;if(!fun)anchor.group.add(pv);const frames=[];
   const H=vrm.humanoid,bone=n=>H.getNormalizedBoneNode(n),E=vrm.expressionManager;
   // 腕を下ろす（Tポーズ解除）
   const la=bone('leftUpperArm'),ra=bone('rightUpperArm');if(la)la.rotation.z=-1.2;if(ra)ra.rotation.z=1.2;
@@ -28,7 +28,7 @@ export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,
       else await new Promise(r=>setTimeout(r,Math.max(1800,s.text.length*170)));
       await new Promise(r=>setTimeout(r,300))}
     cur=null;mood='happy';onEnd&&onEnd()}
-  anchor.onTargetFound=()=>{pv.visible=true;if(!shown){shown=true;t0=performance.now();onFound&&onFound();run()}};
+  anchor.onTargetFound=()=>{pv.visible=true;if(!shown){shown=true;t0=performance.now();onFound&&onFound();if(!fun)run()}};
   await mind.start();
   const clock=new THREE.Clock();
   renderer.setAnimationLoop(()=>{const dt=clock.getDelta(),now=performance.now(),t=now/1000;if(shown)anchor.group.visible=true;
@@ -43,6 +43,6 @@ export async function startTakechiyoAR(container,{seq,audio,actx,onFound,onLine,
     lvl=open>lvl?open:lvl*0.8;
     if(E){const vs=['aa','ih','ou','ee','oh'],w=Math.floor(now/120)%5;vs.forEach((v,i)=>E.setValue(v,i===w?lvl*0.9:0));
       ['happy','surprised','sad','angry','relaxed'].forEach(m=>E.setValue(m,m===mood?0.6:0));E.setValue('blink',(now%4200)<130?1:0)}
-    vrm.update(dt);renderer.render(scene,camera)});
-  return {stop(){renderer.setAnimationLoop(null);try{au&&au.pause()}catch(e){}try{mind.stop()}catch(e){}container.innerHTML=''}};
+    if(!fun)vrm.update(dt);for(const f of frames)f(t);renderer.render(scene,camera)});
+  const ground=by;return {anchor,frames,ground,stop(){renderer.setAnimationLoop(null);try{au&&au.pause()}catch(e){}try{mind.stop()}catch(e){}container.innerHTML=''}};
 }
