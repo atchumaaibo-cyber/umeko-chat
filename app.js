@@ -259,7 +259,7 @@ async function story(){
    if(!S.adminShown){await adm();await say(['……あ、この数字、そこのパスワードかも！'])}else await say(['これ、さっきの管理者サイトのパスワードかも！'])}
   S.step=6;S.at=S.lines.length;missN=0;save()}
  if(S.step<7){await new Promise(r=>{const t=setInterval(()=>{if(localStorage.getItem('umeko_admin')){clearInterval(t);r()}},1000)});
-  await say(['管理者サイトの文、いつでも見返せるように、ここに貼っておきますね！','<div class="memo">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b>34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で、「もうおしまいにして」と伝えてくれ。<br><br>— 松太郎</div>','兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
+  await say(['管理者サイトに入れたんですね！すごい！','管理者サイトの文、いつでも見返せるように、ここに貼っておきますね！','<div class="memo">これを読んでいるのが静岡の人なら、頼みがある。<br>ここへ行って、一九の悔しさを鎮めてやってくれ。<br><br><b>34.97714, 138.38490</b><br><br>静岡の人なら分かる言葉で、「もうおしまいにして」と伝えてくれ。<br><br>— 松太郎</div>','兄の書き置き……「一九」って誰でしょう？','それに、この数字……何だろう？']);
   S.step=7;S.at=S.lines.length;save();
   const h1=later(180000,()=>{if(S.step<8)say(['何の数字だろう……？'])});
   const h2=later(360000,()=>{if(S.step<8)say(['……この形の数字、何かで見たことあるような……。'])});
