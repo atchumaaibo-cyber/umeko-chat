@@ -226,9 +226,11 @@ async function story(){
   onWord(/ようつべ|ヨウツベ/,()=>{if(ytDone)return false;say(['ようつべ……？なんだろう？！'])},false);
   onWord(/甲冑|かっちゅう|鎧|よろい|プラモ|出陣キット|キット|具足/,()=>{if(ytDone)return false;say(waiters.kacchu?['甲冑……！そこに何かあるかも。','行ってみてもらえますか？']:['この甲冑にも、きっと何かあるはず！ぜったい！'])},false)}
  if(S.step<4){const a=arriveAt('kacchu');
+  {const kh=setInterval(()=>{if(S.step>=4||near.kacchu){clearInterval(kh);return}if(!S.ura)return;clearInterval(kh);const w=()=>S.step<4&&!near.kacchu&&!ytDone;later(180000,()=>{if(w())say(['ホームページの、兄のインタビューがあやしいんですよね……。'])});later(360000,()=>{if(w())say(['インタビューの写真、なんだか違和感があるんですよね……。'])});later(540000,()=>{if(w())say(['写真の所に行ってみるといいかも……！'])})},1000)}
   const early=await Promise.race([a.then(()=>0),ytP.then(()=>1)]);
   if(early){delete waiters.kacchu;near.kacchu=1}
-  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early){await say(['……それより、この甲冑にも、何かありますよ！ぜったい！','気づいたこと、何でも教えてください！']);later(180000,()=>{if(!ytDone&&S.step===4)say(['近くに説明板とか、何かありませんか？'])})}S.step=4;S.at=S.lines.length;missN=0;save()}
+  await say([['1019','……若いころの鎧まで、像か'],'コレ誰ですか？知り合いですか？','アラシならブロックしますね。']);sys('1019 をブロックしました');if(!early){await say(['……それより、この甲冑にも、何かありますよ！ぜったい！','気づいたこと、何でも教えてください！'])}S.step=4;S.at=S.lines.length;missN=0;save();
+  if(!early){later(180000,()=>{if(!ytDone&&S.step===4)say(['近くに説明板とか、何かありませんか？'])});later(360000,()=>{if(!ytDone&&S.step===4)say(['なんで、兄のホームページに、この説明板が載ってたんだろう……？'])});later(540000,()=>{if(!ytDone&&S.step===4)say(['説明板の、下の方の字に違和感が……。'])})}}
  if(S.step<5){const via=await Promise.race([ytP.then(()=>'yt'),arriveAt('ieyasu').then(()=>'iy')]);ytDone=true;
   if(via==='iy'){window._iyArrived=1;await say(['あっ、家康公の像の所ですね！','……そういえば兄、YouTubeのチャンネルを開設したって言ってたっけ……。','何か関係あるのかな……？'])}
   else await say(['YouTubeですか……！','確か兄、チャンネルを開設したって言ってたっけ……。','検索したら、何か出てくるかも……！','見つけたら教えてください！']);S.step=5;S.at=S.lines.length;missN=0;save();
