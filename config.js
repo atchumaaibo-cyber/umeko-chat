@@ -1,4 +1,4 @@
-window.APPV='1/1 19:30';
+window.APPV='1/1 19:50';
 // 場所（緯度・経度は仮。現地で測って直す）と反応する距離（m）
 window.PLACES={
   tatsumi:{lat:34.977042,lng:138.384942,r:22,name:'巽櫓（写真の場所）'},
@@ -8,6 +8,8 @@ window.PLACES={
 };
 // 管理者サイトのパスワード（数字3桁）のSHA-256。答えはリポジトリに書かない
 window.ADMIN_HASH='620c9c332101a5bae955c66ae72268fbcd3972766179522c8deede6a249addb7';
+// プレイの記録の送り先（PC01のサーバー。空にすると送らない）
+window.LOG_URL='https://arglog.yuma.party/log';
 window.HINT_WAIT_MS=3*60*1000;
 
 // できている一九・松太郎の動画（無いものはチャットの文字で出る）
