@@ -170,3 +170,5 @@ body.th #stwrap{display:none}
 .bigx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);pointer-events:none;transition:opacity .4s}
 .bigx span{font-size:min(70vw,420px);line-height:1;color:#e63946;font-weight:900;text-shadow:0 0 30px rgba(230,57,70,.8),0 0 6px #000;animation:bx .35s cubic-bezier(.2,1.6,.4,1) both}
 .bigx.out{opacity:0}@keyframes bx{0%{transform:scale(2.4) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+
+.mv{margin:18px 0 22px}.mvt{font-weight:700;font-size:14px;margin:0 0 6px;color:#333}.mv video{width:100%;aspect-ratio:16/9;display:block;background:#000;border-radius:6px}
